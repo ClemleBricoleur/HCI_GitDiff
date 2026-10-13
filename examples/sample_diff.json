@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "git_args": [
+    "main",
+    "feature"
+  ],
+  "summary": {
+    "files_changed": 4,
+    "hunks": 7,
+    "lines_added": 9,
+    "lines_deleted": 5
+  },
+  "files": [
+    {
+      "path": "notes.txt",
+      "old_path": null,
+      "status": "deleted",
+      "is_binary": false,
+      "total_lines": 2,
+      "lines_added": 0,
+      "lines_deleted": 2,
+      "hunks": [
+        {
+          "id": 0,
+          "type": "deletion",
+          "section": "",
+          "start_line": 1,
+          "end_line": 2,
+          "old_start": 1,
+          "old_end": 2,
+          "new_start": null,
+          "new_end": null,
+          "lines_added": 0,
+          "lines_deleted": 2,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 1,
+              "new_line": null,
+              "text": "todo: write docs"
+            },
+            {
+              "type": "deletion",
+              "old_line": 2,
+              "new_line": null,
+              "text": "todo: add tests"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/config.py",
+      "old_path": null,
+      "status": "added",
+      "is_binary": false,
+      "total_lines": 2,
+      "lines_added": 2,
+      "lines_deleted": 0,
+      "hunks": [
+        {
+          "id": 1,
+          "type": "addition",
+          "section": "",
+          "start_line": 1,
+          "end_line": 2,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 1,
+          "new_end": 2,
+          "lines_added": 2,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 1,
+              "text": "DEBUG = False"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 2,
+              "text": "LOG_LEVEL = \"INFO\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/main.py",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 31,
+      "lines_added": 4,
+      "lines_deleted": 0,
+      "hunks": [
+        {
+          "id": 2,
+          "type": "addition",
+          "section": "",
+          "start_line": 1,
+          "end_line": 1,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 1,
+          "new_end": 1,
+          "lines_added": 1,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 1,
+              "text": "import logging"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "addition",
+          "section": "def process(items):",
+          "start_line": 16,
+          "end_line": 17,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 16,
+          "new_end": 17,
+          "lines_added": 2,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 16,
+              "text": "        if item < 0:"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 17,
+              "text": "            continue"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "addition",
+          "section": "def main():",
+          "start_line": 25,
+          "end_line": 25,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 25,
+          "new_end": 25,
+          "lines_added": 1,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 25,
+              "text": "    logging.info(\"loaded %d items\", len(items))"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/utils.py",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 8,
+      "lines_added": 3,
+      "lines_deleted": 3,
+      "hunks": [
+        {
+          "id": 5,
+          "type": "modification",
+          "section": "def load(path):",
+          "start_line": 2,
+          "end_line": 2,
+          "old_start": 2,
+          "old_end": 2,
+          "new_start": 2,
+          "new_end": 2,
+          "lines_added": 1,
+          "lines_deleted": 1,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 2,
+              "new_line": null,
+              "text": "    with open(path) as fh:"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 2,
+              "text": "    with open(path, encoding=\"utf-8\") as fh:"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "modification",
+          "section": "def save(path, items):",
+          "start_line": 7,
+          "end_line": 8,
+          "old_start": 7,
+          "old_end": 8,
+          "new_start": 7,
+          "new_end": 8,
+          "lines_added": 2,
+          "lines_deleted": 2,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 7,
+              "new_line": null,
+              "text": "    with open(path, \"w\") as fh:"
+            },
+            {
+              "type": "deletion",
+              "old_line": 8,
+              "new_line": null,
+              "text": "        fh.write(\" \".join(str(i) for i in items))"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 7,
+              "text": "    with open(path, \"w\", encoding=\"utf-8\") as fh:"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 8,
+              "text": "        fh.write(\" \".join(map(str, items)))"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
