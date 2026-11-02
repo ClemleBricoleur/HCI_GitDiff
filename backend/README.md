@@ -1,0 +1,84 @@
+# FastAPI backend
+
+Small server on top of Joshua's `extraction_json.py`. It calls `extract_diff()` on a
+local repo and sends the JSON to the frontend or the extension. The extractor and its
+JSON format are not changed.
+
+## Run
+
+Needs Python 3.11+ and git. Run from the repo root (where `extraction_json.py` is):
+
+```powershell
+py -3.13 -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\backend\.venv\Scripts\python.exe -m uvicorn backend.app:app --port 8000
+```
+
+On Mac/Linux use `python3 -m venv backend/.venv` and `backend/.venv/bin/python`.
+
+- <http://127.0.0.1:8000/docs>: all the endpoints, you can try them from the browser
+- <http://127.0.0.1:8000/demo>: small test page for `/api/diff`
+
+## Endpoints
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /health` | `{"status": "ok", "schema_version": "1.0"}`, doesn't check the repo |
+| `GET /api/diff` | exactly what `extract_diff()` returns, no wrapper |
+
+Params:
+
+| Param | Default | |
+| --- | --- | --- |
+| `mode` | `unstaged` | `unstaged`, `staged` or `compare` |
+| `base`, `head` | | commit or branch, required for `compare` and rejected otherwise |
+| `include_content` | `true` | `false` leaves out the `lines` of each hunk |
+
+`unstaged` and `staged` are the same as `git diff` and `git diff --staged`, so a new
+file only shows up after it is staged. The server never stages or changes anything.
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8000/api/diff?mode=compare&base=HEAD~1&head=HEAD' |
+    ConvertTo-Json -Depth 20
+```
+
+```javascript
+const res = await fetch("http://127.0.0.1:8000/api/diff?mode=compare&base=main&head=HEAD");
+const data = await res.json();
+if (!res.ok) throw new Error(JSON.stringify(data.detail));
+for (const file of data.files) console.log(file.path, file.hunks.length);
+```
+
+The full JSON format is at the top of `extraction_json.py`. A few things to watch:
+
+- Hunk ids are only valid for the current diff. They shift if the working tree changes.
+- `total_lines` can be `null` (binary files, pure renames), check it before scaling.
+- With `include_content=false` the `lines` key is missing, not an empty list.
+
+## Config
+
+Set these before starting the server:
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `HCI_REPO_PATH` | repo to read | this repo |
+| `HCI_CORS_ORIGINS` | allowed browser origins, comma separated | ports 3000 and 5173 on `localhost` and `127.0.0.1` |
+
+The repo is set on the server only. A request can't pick another path.
+
+## Errors
+
+| Status | When |
+| --- | --- |
+| 422 | bad params, or `base`/`head` is not a commit |
+| 503 | git failed or the repo path is wrong (details go to the server log) |
+
+The message is in the `detail` field.
+
+## Tests
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-test.txt
+.\backend\.venv\Scripts\python.exe -m unittest backend.tests.test_app
+.\backend\.venv\Scripts\python.exe -m unittest test_extraction_json
+```
