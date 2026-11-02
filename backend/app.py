@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 UNAVAILABLE = "Cannot read the configured Git repository. Check the server configuration and logs."
 
 
-class DiffQuery(BaseModel):
+class RevisionQuery(BaseModel):
     """A small read-only interface, rather than arbitrary Git command arguments."""
 
     model_config = ConfigDict(extra="forbid")
@@ -34,10 +34,9 @@ class DiffQuery(BaseModel):
     mode: Literal["unstaged", "staged", "compare"] = "unstaged"
     base: str | None = Field(default=None, min_length=1, max_length=256)
     head: str | None = Field(default=None, min_length=1, max_length=256)
-    include_content: bool = True
 
     @model_validator(mode="after")
-    def validate_comparison(self) -> DiffQuery:
+    def validate_comparison(self) -> RevisionQuery:
         if self.mode == "compare":
             if self.base is None or self.head is None:
                 raise ValueError("compare mode requires both base and head")
@@ -47,6 +46,18 @@ class DiffQuery(BaseModel):
         elif self.base is not None or self.head is not None:
             raise ValueError("base and head are only allowed in compare mode")
         return self
+
+
+class DiffQuery(RevisionQuery):
+    include_content: bool = True
+
+
+def _json(payload: dict) -> JSONResponse:
+    return JSONResponse(content=payload, headers={"Cache-Control": "no-store"})
+
+
+def _without_hunks(file: dict) -> dict:
+    return {key: value for key, value in file.items() if key != "hunks"}
 
 
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -100,6 +111,21 @@ def create_app(
         allow_credentials=False, allow_methods=["GET"], allow_headers=["Accept"],
     )
 
+    def read_diff(query: RevisionQuery, include_content: bool = True) -> dict:
+        _check_repository(repo)
+        if query.mode == "compare":
+            git_args = [
+                _resolve_commit(repo, query.base, "base"),
+                _resolve_commit(repo, query.head, "head"),
+            ]
+        else:
+            git_args = ["--staged"] if query.mode == "staged" else []
+        try:
+            return extract_diff(git_args, repo=str(repo), include_content=include_content)
+        except (ExtractionError, OSError) as exc:
+            logger.warning("Git diff extraction failed: %s", exc)
+            raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc
+
     @application.get("/health", tags=["Service"])
     def health() -> dict[str, str]:
         """Check that the HTTP service is running (does not check repository readiness)."""
@@ -116,20 +142,41 @@ def create_app(
         Compare mode requires base and head. Its git_args contains the resolved
         commit SHAs. Untracked files are not included by Git diff.
         """
-        _check_repository(repo)
-        if query.mode == "compare":
-            git_args = [
-                _resolve_commit(repo, query.base, "base"),
-                _resolve_commit(repo, query.head, "head"),
-            ]
-        else:
-            git_args = ["--staged"] if query.mode == "staged" else []
-        try:
-            payload = extract_diff(git_args, repo=str(repo), include_content=query.include_content)
-        except (ExtractionError, OSError) as exc:
-            logger.warning("Git diff extraction failed: %s", exc)
-            raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc
-        return JSONResponse(content=payload, headers={"Cache-Control": "no-store"})
+        return _json(read_diff(query, query.include_content))
+
+    @application.get("/api/files", tags=["Diff"], response_model=None)
+    def files(query: Annotated[RevisionQuery, Query()]) -> JSONResponse:
+        """Changed files for a file picker: no code, only each file's hunk ids."""
+        payload = read_diff(query, include_content=False)
+        return _json({**payload, "files": [
+            {**_without_hunks(file), "hunk_ids": [hunk["id"] for hunk in file["hunks"]]}
+            for file in payload["files"]
+        ]})
+
+    @application.get("/api/files/{path:path}", tags=["Diff"], response_model=None)
+    def file_detail(path: str, query: Annotated[DiffQuery, Query()]) -> JSONResponse:
+        """One changed file. Its hunk ids are the same ones as in /api/diff."""
+        for file in read_diff(query, query.include_content)["files"]:
+            if file["path"] == path:
+                return _json(file)
+        raise HTTPException(status_code=404, detail="This file is not in the selected diff")
+
+    @application.get("/api/hunks/{hunk_id}", tags=["Diff"], response_model=None)
+    def hunk_detail(hunk_id: int, query: Annotated[RevisionQuery, Query()]) -> JSONResponse:
+        """One hunk with its old/new lines. previous_id/next_id are null at the ends."""
+        payload = read_diff(query)
+        total = payload["summary"]["hunks"]
+        for file in payload["files"]:
+            for hunk in file["hunks"]:
+                if hunk["id"] == hunk_id:
+                    return _json({
+                        "file": _without_hunks(file),
+                        "hunk": hunk,
+                        "previous_id": hunk_id - 1 if hunk_id > 0 else None,
+                        "next_id": hunk_id + 1 if hunk_id + 1 < total else None,
+                        "total_hunks": total,
+                    })
+        raise HTTPException(status_code=404, detail="No such hunk in the selected diff")
 
     @application.get("/demo", include_in_schema=False)
     def demo() -> FileResponse:

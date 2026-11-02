@@ -219,6 +219,97 @@ class DiffApiTests(unittest.TestCase):
         self.assertIn("422", operation["responses"])
         self.assertEqual(self.client.get("/docs").status_code, 200)
 
+    def make_feature_branch(self):
+        # a.txt gets two separate hunks, added.txt one, so hunks 0-2 cross a file boundary
+        self.write("a.txt", "first\nfeature\nthird\nfourth\n")
+        self.commit("more lines")
+        base = self.git("rev-parse", "HEAD")
+        self.write("a.txt", "changed\nfeature\nthird\nchanged too\n")
+        self.write("added.txt", "new file\n")
+        self.commit("feature change")
+        return {"mode": "compare", "base": base, "head": "HEAD"}
+
+    def test_file_list_has_no_line_content(self):
+        params = self.make_feature_branch()
+        data = self.client.get("/api/files", params=params).json()
+        self.assertEqual(data["summary"]["files_changed"], 2)
+        first, second = data["files"]
+        self.assertEqual((first["path"], first["status"]), ("a.txt", "modified"))
+        self.assertEqual(first["hunk_ids"], [0, 1])
+        self.assertEqual((second["path"], second["status"]), ("added.txt", "added"))
+        self.assertEqual(second["hunk_ids"], [2])
+        self.assertNotIn("hunks", first)
+
+    def test_file_list_rejects_include_content(self):
+        response = self.client.get("/api/files", params={"include_content": "true"})
+        self.assertEqual(response.status_code, 422, response.text)
+
+    def test_single_file_keeps_global_hunk_ids(self):
+        params = self.make_feature_branch()
+        whole = self.client.get("/api/diff", params=params).json()
+        response = self.client.get("/api/files/added.txt", params=params)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), whole["files"][1])
+        self.assertEqual(response.json()["hunks"][0]["id"], 2)
+
+    def test_single_file_in_a_subfolder(self):
+        (self.repo / "src").mkdir()
+        self.write("src/main.py", "print('hi')\n")
+        self.git("add", "-A")
+        response = self.client.get("/api/files/src/main.py", params={"mode": "staged"})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["path"], "src/main.py")
+
+    def test_file_outside_the_diff_is_404(self):
+        self.write("a.txt", "first\nchanged\nthird\n")
+        for path in ("b.txt", "no-such-file.txt", "..%2Foutside.txt"):
+            with self.subTest(path=path):
+                response = self.client.get(f"/api/files/{path}")
+                self.assertEqual(response.status_code, 404, response.text)
+
+    def test_hunk_detail_returns_old_and_new_lines(self):
+        params = self.make_feature_branch()
+        data = self.client.get("/api/hunks/1", params=params).json()
+        self.assertEqual(data["file"]["path"], "a.txt")
+        self.assertNotIn("hunks", data["file"])
+        hunk = data["hunk"]
+        self.assertEqual((hunk["old_start"], hunk["old_end"]), (4, 4))
+        self.assertEqual((hunk["new_start"], hunk["new_end"]), (4, 4))
+        self.assertEqual(
+            [(line["type"], line["old_line"], line["new_line"], line["text"]) for line in hunk["lines"]],
+            [("deletion", 4, None, "fourth"), ("addition", None, 4, "changed too")],
+        )
+
+    def test_hunk_navigation_crosses_files_and_stops_at_the_ends(self):
+        params = self.make_feature_branch()
+        expected = {0: (None, 1), 1: (0, 2), 2: (1, None)}
+        for hunk_id, (previous_id, next_id) in expected.items():
+            with self.subTest(hunk_id=hunk_id):
+                data = self.client.get(f"/api/hunks/{hunk_id}", params=params).json()
+                self.assertEqual(data["hunk"]["id"], hunk_id)
+                self.assertEqual((data["previous_id"], data["next_id"]), (previous_id, next_id))
+                self.assertEqual(data["total_hunks"], 3)
+
+    def test_unknown_hunk_is_404_and_bad_id_is_422(self):
+        self.write("a.txt", "first\nchanged\nthird\n")
+        self.assertEqual(self.client.get("/api/hunks/1").status_code, 404)
+        self.assertEqual(self.client.get("/api/hunks/-1").status_code, 404)
+        self.assertEqual(self.client.get("/api/hunks/abc").status_code, 422)
+
+    def test_deletion_only_hunk_points_at_the_old_lines(self):
+        self.write("a.txt", "first\nthird\n")
+        hunk = self.client.get("/api/hunks/0").json()["hunk"]
+        self.assertEqual(hunk["type"], "deletion")
+        self.assertEqual((hunk["old_start"], hunk["old_end"]), (2, 2))
+        self.assertEqual((hunk["new_start"], hunk["new_end"]), (None, None))
+        self.assertEqual((hunk["start_line"], hunk["end_line"]), (2, 2))
+
+    def test_bad_repository_is_503_on_every_endpoint(self):
+        client = self.make_client(self.repo / "does-not-exist")
+        for url in ("/api/files", "/api/files/a.txt", "/api/hunks/0"):
+            with self.subTest(url=url):
+                self.assertEqual(client.get(url).status_code, 503)
+
     def test_read_endpoints_preserve_worktree_and_index_bytes(self):
         self.write("a.txt", "staged\nsecond\nthird\n")
         self.git("add", "a.txt")
