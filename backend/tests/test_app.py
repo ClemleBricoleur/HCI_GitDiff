@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from fastapi import WebSocketDisconnect
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
@@ -309,6 +310,56 @@ class DiffApiTests(unittest.TestCase):
         for url in ("/api/files", "/api/files/a.txt", "/api/hunks/0"):
             with self.subTest(url=url):
                 self.assertEqual(client.get(url).status_code, 503)
+
+    def test_websocket_sends_the_diff_on_connect(self):
+        self.write("a.txt", "first\nchanged\nthird\n")
+        with self.client.websocket_connect("/ws/diff?include_content=false") as socket:
+            message = socket.receive_json()
+        self.assertEqual(message["type"], "diff")
+        self.assertEqual(message["data"], extract_diff([], repo=str(self.repo), include_content=False))
+
+    def test_websocket_refresh_only_sends_when_the_diff_changed(self):
+        with self.client.websocket_connect("/ws/diff") as socket:
+            self.assertEqual(socket.receive_json()["data"]["files"], [])
+            socket.send_text("refresh")  # nothing changed, so no message for this one
+            self.write("a.txt", "first\nchanged\nthird\n")
+            socket.send_text("refresh")
+            data = socket.receive_json()["data"]
+        self.assertEqual([item["path"] for item in data["files"]], ["a.txt"])
+
+    def test_websocket_notices_changes_without_a_refresh(self):
+        client = TestClient(create_app(repo_path=self.repo, allowed_origins=[], poll_seconds=0.05))
+        self.addCleanup(client.close)
+        with client.websocket_connect("/ws/diff") as socket:
+            self.assertEqual(socket.receive_json()["data"]["files"], [])
+            self.write("a.txt", "first\nchanged\nthird\n")
+            data = socket.receive_json()["data"]
+        self.assertEqual([item["path"] for item in data["files"]], ["a.txt"])
+
+    def test_websocket_reports_errors_and_recovers(self):
+        repo = Path(self.temp.name) / "created-later"
+        with self.make_client(repo).websocket_connect("/ws/diff") as socket:
+            message = socket.receive_json()
+            self.assertEqual(message["type"], "error")
+            self.assertNotIn(str(repo), message["detail"])
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            socket.send_text("refresh")
+            self.assertEqual(socket.receive_json()["type"], "diff")
+
+    def test_websocket_rejects_bad_params(self):
+        with self.assertRaises(WebSocketDisconnect) as closed:
+            with self.client.websocket_connect("/ws/diff?mode=compare"):
+                pass
+        self.assertEqual(closed.exception.code, 1008)
+
+    def test_websocket_only_accepts_the_configured_frontend(self):
+        with self.assertRaises(WebSocketDisconnect) as closed:
+            with self.client.websocket_connect("/ws/diff", headers={"Origin": "https://untrusted.invalid"}):
+                pass
+        self.assertEqual(closed.exception.code, 1008)
+        with self.client.websocket_connect("/ws/diff", headers={"Origin": "http://localhost:5173"}) as socket:
+            self.assertEqual(socket.receive_json()["type"], "diff")
 
     def test_read_endpoints_preserve_worktree_and_index_bytes(self):
         self.write("a.txt", "staged\nsecond\nthird\n")

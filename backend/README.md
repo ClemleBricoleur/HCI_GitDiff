@@ -6,14 +6,16 @@ JSON format are not changed.
 
 ## Run
 
-Needs Python 3.11+ and git. Run from the repo root (where `extraction_json.py` is):
+Needs Python 3.11+ and git. Run from the repo root (where `extraction_json.py` is).
+`py --list` shows your Python versions, change `-3.12` if you have another one:
 
 ```powershell
-py -3.13 -m venv backend/.venv
-.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+py -3.12 -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install --no-cache-dir -r backend/requirements.txt
 .\backend\.venv\Scripts\python.exe -m uvicorn backend.app:app --port 8000
 ```
 
+`--no-cache-dir` is there because pip got stuck writing its cache on my machine.
 On Mac/Linux use `python3 -m venv backend/.venv` and `backend/.venv/bin/python`.
 
 - <http://127.0.0.1:8000/docs>: all the endpoints, you can try them from the browser
@@ -28,6 +30,7 @@ On Mac/Linux use `python3 -m venv backend/.venv` and `backend/.venv/bin/python`.
 | `GET /api/files` | same, but each file has `hunk_ids` instead of `hunks`. For a file list. |
 | `GET /api/files/{path}` | one file with its hunks, ids stay the same as in `/api/diff` |
 | `GET /api/hunks/{id}` | one hunk with its lines: `file`, `hunk`, `previous_id`, `next_id`, `total_hunks` |
+| `WS /ws/diff` | the diff on connect, then again each time it changes |
 
 All of them except `/health` take these params:
 
@@ -56,7 +59,36 @@ if (!res.ok) throw new Error(JSON.stringify(data.detail));
 for (const file of data.files) console.log(file.path, file.hunks.length);
 ```
 
-The full JSON format is at the top of `extraction_json.py`. A few things to watch:
+## WebSocket
+
+`/ws/diff` is for keeping a display up to date without asking again. It takes the same
+params as `/api/diff`. The server checks git every 2 seconds and only sends when something
+changed. Send it any text to make it check right away.
+
+```javascript
+const socket = new WebSocket("ws://127.0.0.1:8000/ws/diff?include_content=false");
+socket.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  if (message.type === "diff") console.log(message.data.summary);
+  else console.error(message.detail);  // type "error", it keeps checking after this
+};
+```
+
+Bad params or an origin that isn't in `HCI_CORS_ORIGINS` are refused during the handshake
+(HTTP 403). Programs that send no `Origin` header (not a browser) are allowed.
+
+## Use with HunkBrowser
+
+Clément's `HunkBrowser` (branch `dev/cb`) reads a JSON file, so save the response first:
+
+```powershell
+Invoke-WebRequest 'http://127.0.0.1:8000/api/diff?mode=compare&base=HEAD~1&head=HEAD' -OutFile diff.json
+dotnet run --project HunkBrowser -- diff.json
+```
+
+## JSON format
+
+The full format is at the top of `extraction_json.py`. A few things to watch:
 
 - Hunk ids are only valid for the current diff. They shift if the working tree changes.
 - `total_lines` can be `null` (binary files, pure renames), check it before scaling.
@@ -86,7 +118,7 @@ The message is in the `detail` field.
 ## Tests
 
 ```powershell
-.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-test.txt
+.\backend\.venv\Scripts\python.exe -m pip install --no-cache-dir -r backend/requirements-test.txt
 .\backend\.venv\Scripts\python.exe -m unittest backend.tests.test_app
 .\backend\.venv\Scripts\python.exe -m unittest test_extraction_json
 ```

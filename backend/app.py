@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import re
@@ -9,7 +10,7 @@ import subprocess
 from pathlib import Path
 from typing import Annotated, Literal, Sequence
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -22,6 +23,7 @@ DEFAULT_ORIGINS = (
     "http://localhost:3000", "http://127.0.0.1:3000",
     "http://localhost:5173", "http://127.0.0.1:5173",
 )
+POLL_SECONDS = 2
 logger = logging.getLogger(__name__)
 UNAVAILABLE = "Cannot read the configured Git repository. Check the server configuration and logs."
 
@@ -92,6 +94,7 @@ def _resolve_commit(repo: Path, ref: str, parameter: str) -> str:
 def create_app(
     repo_path: str | Path | None = None,
     allowed_origins: Sequence[str] | None = None,
+    poll_seconds: float = POLL_SECONDS,
 ) -> FastAPI:
     """Use one server-configured local repository; clients cannot choose a path."""
     repo = Path(repo_path if repo_path is not None else os.getenv("HCI_REPO_PATH") or PROJECT_ROOT).resolve()
@@ -177,6 +180,38 @@ def create_app(
                         "total_hunks": total,
                     })
         raise HTTPException(status_code=404, detail="No such hunk in the selected diff")
+
+    def read_message(query: DiffQuery) -> dict:
+        try:
+            return {"type": "diff", "data": read_diff(query, query.include_content)}
+        except HTTPException as exc:
+            return {"type": "error", "detail": exc.detail}
+
+    @application.websocket("/ws/diff")
+    async def watch_diff(websocket: WebSocket, query: Annotated[DiffQuery, Query()]) -> None:
+        """Send the diff on connect, then again each time it changes.
+
+        Any text from the client means "check now" instead of waiting for the next poll.
+        """
+        # CORSMiddleware doesn't cover WebSockets, any web page could open this otherwise.
+        origin = websocket.headers.get("origin")
+        if origin is not None and origin not in allowed_origins:
+            await websocket.close(code=1008)
+            return
+        await websocket.accept()
+        last = None
+        try:
+            while True:
+                message = await asyncio.to_thread(read_message, query)
+                if message != last:
+                    await websocket.send_json(message)
+                    last = message
+                try:
+                    await asyncio.wait_for(websocket.receive_text(), poll_seconds)
+                except TimeoutError:
+                    pass
+        except WebSocketDisconnect:
+            pass
 
     @application.get("/demo", include_in_schema=False)
     def demo() -> FileResponse:
