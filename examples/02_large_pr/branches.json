@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "kind": "branch_graph",
+  "base": "main",
+  "head": "feature/engine-rewrite",
+  "detached": false,
+  "collapsed": true,
+  "truncated": false,
+  "summary": {
+    "branches": 2,
+    "tags": 0,
+    "commits_scanned": 18,
+    "nodes": 4,
+    "lanes": 2
+  },
+  "nodes": [
+    {
+      "row": 0,
+      "lane": 0,
+      "id": "14361cd",
+      "full_id": "14361cdfe7bad98b5e86103e3c5edbb40284a619",
+      "roles": [
+        "tip"
+      ],
+      "refs": [
+        {
+          "name": "main",
+          "type": "branch",
+          "is_head": false
+        }
+      ],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Add a changelog",
+      "author": "Demo Dev",
+      "date": "2026-10-13T03:00:00+09:00"
+    },
+    {
+      "row": 1,
+      "lane": 1,
+      "id": "b452ca9",
+      "full_id": "b452ca94f9d3f6bfddfd8732d30f7f69e6669e50",
+      "roles": [
+        "tip"
+      ],
+      "refs": [
+        {
+          "name": "feature/engine-rewrite",
+          "type": "branch",
+          "is_head": true
+        }
+      ],
+      "is_head": true,
+      "parent_count": 1,
+      "subject": "Document the engine and remove the legacy utilities",
+      "author": "Demo Dev",
+      "date": "2026-10-13T01:00:00+09:00"
+    },
+    {
+      "row": 2,
+      "lane": 0,
+      "id": "b6407ab",
+      "full_id": "b6407abbc3e80472fb712c4bf6ec4d6df30a3150",
+      "roles": [
+        "fork"
+      ],
+      "refs": [],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Write the README",
+      "author": "Demo Dev",
+      "date": "2026-10-12T13:00:00+09:00"
+    },
+    {
+      "row": 3,
+      "lane": 0,
+      "id": "ab75948",
+      "full_id": "ab75948bc789eb6b9149a5b4e5ce9641f3ab32df",
+      "roles": [
+        "root"
+      ],
+      "refs": [],
+      "is_head": false,
+      "parent_count": 0,
+      "subject": "Add the engine skeleton",
+      "author": "Demo Dev",
+      "date": "2026-10-12T10:00:00+09:00"
+    }
+  ],
+  "edges": [
+    {
+      "from_row": 0,
+      "to_row": 2,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 1
+    },
+    {
+      "from_row": 1,
+      "to_row": 2,
+      "lane": 1,
+      "type": "first_parent",
+      "hidden_commits": 11
+    },
+    {
+      "from_row": 2,
+      "to_row": 3,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 2
+    }
+  ],
+  "branches": [
+    {
+      "name": "main",
+      "tip": "14361cd",
+      "row": 0,
+      "lane": 0,
+      "is_base": true,
+      "is_head": false,
+      "ahead": 0,
+      "behind": 0,
+      "merged_into_base": null,
+      "fork_point": null
+    },
+    {
+      "name": "feature/engine-rewrite",
+      "tip": "b452ca9",
+      "row": 1,
+      "lane": 1,
+      "is_base": false,
+      "is_head": true,
+      "ahead": 12,
+      "behind": 2,
+      "merged_into_base": false,
+      "fork_point": "b6407ab"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "kind": "branch_graph",
+  "base": "main",
+  "head": "refactor/package-layout",
+  "detached": false,
+  "collapsed": true,
+  "truncated": false,
+  "summary": {
+    "branches": 2,
+    "tags": 1,
+    "commits_scanned": 6,
+    "nodes": 3,
+    "lanes": 2
+  },
+  "nodes": [
+    {
+      "row": 0,
+      "lane": 1,
+      "id": "68d6a89",
+      "full_id": "68d6a8959b7458a78a097060bd443ab761ba21ba",
+      "roles": [
+        "tip"
+      ],
+      "refs": [
+        {
+          "name": "refactor/package-layout",
+          "type": "branch",
+          "is_head": true
+        }
+      ],
+      "is_head": true,
+      "parent_count": 1,
+      "subject": "Refresh the logo and make run.sh executable",
+      "author": "Demo Dev",
+      "date": "2026-10-19T16:00:00+09:00"
+    },
+    {
+      "row": 1,
+      "lane": 0,
+      "id": "f6d9c25",
+      "full_id": "f6d9c25cd5f0e708e2aac3b8a79929037f22fdd9",
+      "roles": [],
+      "refs": [
+        {
+          "name": "main",
+          "type": "branch",
+          "is_head": false
+        },
+        {
+          "name": "v0.1",
+          "type": "tag",
+          "is_head": false
+        }
+      ],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Add a README",
+      "author": "Demo Dev",
+      "date": "2026-10-19T11:00:00+09:00"
+    },
+    {
+      "row": 2,
+      "lane": 0,
+      "id": "ba9f4a2",
+      "full_id": "ba9f4a2a3b7ccc180b4eb13d1a0e21b2bb7ebe75",
+      "roles": [
+        "root"
+      ],
+      "refs": [],
+      "is_head": false,
+      "parent_count": 0,
+      "subject": "First version of the weather tool",
+      "author": "Demo Dev",
+      "date": "2026-10-19T10:00:00+09:00"
+    }
+  ],
+  "edges": [
+    {
+      "from_row": 0,
+      "to_row": 1,
+      "lane": 1,
+      "type": "first_parent",
+      "hidden_commits": 3
+    },
+    {
+      "from_row": 1,
+      "to_row": 2,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 0
+    }
+  ],
+  "branches": [
+    {
+      "name": "main",
+      "tip": "f6d9c25",
+      "row": 1,
+      "lane": 0,
+      "is_base": true,
+      "is_head": false,
+      "ahead": 0,
+      "behind": 0,
+      "merged_into_base": null,
+      "fork_point": null
+    },
+    {
+      "name": "refactor/package-layout",
+      "tip": "68d6a89",
+      "row": 0,
+      "lane": 1,
+      "is_base": false,
+      "is_head": true,
+      "ahead": 4,
+      "behind": 0,
+      "merged_into_base": false,
+      "fork_point": "f6d9c25"
+    }
+  ]
+}

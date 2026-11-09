@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "git_args": [
+    "main...feature/payments"
+  ],
+  "summary": {
+    "files_changed": 3,
+    "hunks": 3,
+    "lines_added": 19,
+    "lines_deleted": 1
+  },
+  "files": [
+    {
+      "path": "app.py",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 27,
+      "lines_added": 1,
+      "lines_deleted": 1,
+      "hunks": [
+        {
+          "id": 0,
+          "type": "modification",
+          "section": "from products import list_products",
+          "start_line": 4,
+          "end_line": 4,
+          "old_start": 4,
+          "old_end": 4,
+          "new_start": 4,
+          "new_end": 4,
+          "lines_added": 1,
+          "lines_deleted": 1,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 4,
+              "new_line": null,
+              "text": "# imports added by features go here"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 4,
+              "text": "from payments import Payment"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "payments.py",
+      "old_path": null,
+      "status": "added",
+      "is_binary": false,
+      "total_lines": 16,
+      "lines_added": 16,
+      "lines_deleted": 0,
+      "hunks": [
+        {
+          "id": 1,
+          "type": "addition",
+          "section": "",
+          "start_line": 1,
+          "end_line": 16,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 1,
+          "new_end": 16,
+          "lines_added": 16,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 1,
+              "text": "\"\"\"Payments.\"\"\""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 2,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 3,
+              "text": "from products import find_product"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 4,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 5,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 6,
+              "text": "class Payment:"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 7,
+              "text": "    def __init__(self, product_id, card):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 8,
+              "text": "        self.product = find_product(product_id)"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 9,
+              "text": "        self.card = card"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 10,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 11,
+              "text": "    def total(self):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 12,
+              "text": "        return self.product[\"price\"] if self.product else 0"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 13,
+              "text": "def charge(payment):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 14,
+              "text": "    if not payment.card:"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 15,
+              "text": "        raise ValueError(\"card declined\" if payment.card == \"0000\" else \"no card\")"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 16,
+              "text": "    return {\"charged\": payment.total()}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "products.py",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 18,
+      "lines_added": 2,
+      "lines_deleted": 0,
+      "hunks": [
+        {
+          "id": 2,
+          "type": "addition",
+          "section": "def find_product(product_id):",
+          "start_line": 17,
+          "end_line": 18,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 17,
+          "new_end": 18,
+          "lines_added": 2,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 17,
+              "text": "def price_cents(product):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 18,
+              "text": "    return round(product[\"price\"] * 100)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

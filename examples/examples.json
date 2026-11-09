@@ -1,0 +1,5155 @@
+{
+  "generated_by": "make_examples.py",
+  "about": "Five reproducible git scenarios. Every entry holds, inline, the same three documents that are also saved as separate files (see 'files'): the diff (extraction_json.extract_diff), the branch graph (extraction_json.extract_branches) and its reference pins (branch_pins.py).",
+  "examples": [
+    {
+      "id": "01_simple_feature",
+      "title": "Small feature branch",
+      "description": "The baseline: a feature branch of three commits that forked from main, which has not moved since. It adds a function, rewrites one line and appends to the README.",
+      "git_command": "git diff main...feature/search",
+      "files": {
+        "diff": "01_simple_feature/diff.json",
+        "branches": "01_simple_feature/branches.json",
+        "pins": "01_simple_feature/pins.json"
+      },
+      "facts": {
+        "files": 3,
+        "hunks": 3,
+        "lines_added": 11,
+        "lines_deleted": 1,
+        "graph_nodes": 3,
+        "graph_lanes": 2,
+        "pin_pages": 1
+      },
+      "notes": [
+        "HunkBrowser should open on hunk 1 of 3, one hunk per file, in path order.",
+        "The graph is the simplest one: main on lane 0 and the branch on lane 1, meeting at the fork node. The branch's edge is dotted because two of its commits are folded into it."
+      ],
+      "diff": {
+        "schema_version": "1.0",
+        "git_args": [
+          "main...feature/search"
+        ],
+        "summary": {
+          "files_changed": 3,
+          "hunks": 3,
+          "lines_added": 11,
+          "lines_deleted": 1
+        },
+        "files": [
+          {
+            "path": "README.md",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 7,
+            "lines_added": 4,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 0,
+                "type": "addition",
+                "section": "Prints the temperature of a city.",
+                "start_line": 4,
+                "end_line": 7,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 4,
+                "new_end": 7,
+                "lines_added": 4,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 5,
+                    "text": "## Search"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 6,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 7,
+                    "text": "Run `weather --search PREFIX`."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "weather/app.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 43,
+            "lines_added": 6,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 1,
+                "type": "addition",
+                "section": "def load_city(name):",
+                "start_line": 21,
+                "end_line": 26,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 21,
+                "new_end": 26,
+                "lines_added": 6,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 21,
+                    "text": "def search_cities(prefix):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 22,
+                    "text": "    \"\"\"Names of the known cities that start with ``prefix``.\"\"\""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 23,
+                    "text": "    prefix = prefix.strip().lower()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 24,
+                    "text": "    return sorted(name for name in CITIES if name.startswith(prefix))"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 25,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 26,
+                    "text": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "weather/format.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 13,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 2,
+                "type": "modification",
+                "section": "def format_report(city, temperature):",
+                "start_line": 5,
+                "end_line": 5,
+                "old_start": 5,
+                "old_end": 5,
+                "new_start": 5,
+                "new_end": 5,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 5,
+                    "new_line": null,
+                    "text": "    return f\"{city}: {temperature} C\""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 5,
+                    "text": "    return f\"{city.title()}: {temperature:.1f} C\""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "branches": {
+        "schema_version": "1.0",
+        "kind": "branch_graph",
+        "base": "main",
+        "head": "feature/search",
+        "detached": false,
+        "collapsed": true,
+        "truncated": false,
+        "summary": {
+          "branches": 2,
+          "tags": 0,
+          "commits_scanned": 6,
+          "nodes": 3,
+          "lanes": 2
+        },
+        "nodes": [
+          {
+            "row": 0,
+            "lane": 1,
+            "id": "39345d4",
+            "full_id": "39345d4b5406bf821fe3776895ea3f0c17ac10b2",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "feature/search",
+                "type": "branch",
+                "is_head": true
+              }
+            ],
+            "is_head": true,
+            "parent_count": 1,
+            "subject": "Document the search",
+            "author": "Demo Dev",
+            "date": "2026-10-05T15:00:00+09:00"
+          },
+          {
+            "row": 1,
+            "lane": 0,
+            "id": "a3d9eb9",
+            "full_id": "a3d9eb9b8d682628a2c91e3f9c96881d1e67def5",
+            "roles": [],
+            "refs": [
+              {
+                "name": "main",
+                "type": "branch",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Add a number helper",
+            "author": "Demo Dev",
+            "date": "2026-10-05T12:00:00+09:00"
+          },
+          {
+            "row": 2,
+            "lane": 0,
+            "id": "822c0bf",
+            "full_id": "822c0bf90f0f0112df9622fa51956ca87f8ba34f",
+            "roles": [
+              "root"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 0,
+            "subject": "Add the command line entry point",
+            "author": "Demo Dev",
+            "date": "2026-10-05T10:00:00+09:00"
+          }
+        ],
+        "edges": [
+          {
+            "from_row": 0,
+            "to_row": 1,
+            "lane": 1,
+            "type": "first_parent",
+            "hidden_commits": 2
+          },
+          {
+            "from_row": 1,
+            "to_row": 2,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 1
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "tip": "a3d9eb9",
+            "row": 1,
+            "lane": 0,
+            "is_base": true,
+            "is_head": false,
+            "ahead": 0,
+            "behind": 0,
+            "merged_into_base": null,
+            "fork_point": null
+          },
+          {
+            "name": "feature/search",
+            "tip": "39345d4",
+            "row": 0,
+            "lane": 1,
+            "is_base": false,
+            "is_head": true,
+            "ahead": 3,
+            "behind": 0,
+            "merged_into_base": false,
+            "fork_point": "a3d9eb9"
+          }
+        ]
+      },
+      "pins": {
+        "schema_version": "1.0",
+        "kind": "branch_pins",
+        "width": 60,
+        "height": 40,
+        "legend": {
+          "#": "raised pin",
+          ".": "flat pin"
+        },
+        "nodes_per_page": 7,
+        "pages": [
+          {
+            "page": 0,
+            "first_row": 0,
+            "last_row": 2,
+            "has_more_above": false,
+            "has_more_below": false,
+            "overflow": false,
+            "pins": [
+              "............................................................",
+              ".......###..................................................",
+              ".......###..................................................",
+              ".......###..................................................",
+              "........#...................................................",
+              "............................................................",
+              "..#.#.#.#...................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "............................................................",
+              "..#.........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "02_large_pr",
+      "title": "Large pull request",
+      "description": "Twelve commits and seven files, including a source file of 800 lines (837 on the branch) whose changes are spread out plus one dense cluster. main moved on after the branch forked (two commits).",
+      "git_command": "git diff main...feature/engine-rewrite",
+      "files": {
+        "diff": "02_large_pr/diff.json",
+        "branches": "02_large_pr/branches.json",
+        "pins": "02_large_pr/pins.json"
+      },
+      "facts": {
+        "files": 7,
+        "hunks": 21,
+        "lines_added": 181,
+        "lines_deleted": 183,
+        "graph_nodes": 4,
+        "graph_lanes": 2,
+        "pin_pages": 1
+      },
+      "notes": [
+        "src/engine.py has 14 hunks in 837 lines. 9 of them sit within about 60 lines, so with HunkBrowser's arithmetic (40 pin rows for the whole file) they share only 3 pin rows (14-16): the overlap case the minimap has to survive.",
+        "The first hunk is on line 4 and the last on line 837: the two extremes of the map.",
+        "src/legacy_utils.py is deleted; tests/test_engine.py and docs/engine.md are new.",
+        "Two dots (git diff main feature/engine-rewrite) would list 9 files instead of 7: main gained README.md and CHANGELOG.md after the fork, and two dots shows them as if the branch had reverted them.",
+        "The branch is 12 commits ahead of main and 2 behind it: see branches.json."
+      ],
+      "diff": {
+        "schema_version": "1.0",
+        "git_args": [
+          "main...feature/engine-rewrite"
+        ],
+        "summary": {
+          "files_changed": 7,
+          "hunks": 21,
+          "lines_added": 181,
+          "lines_deleted": 183
+        },
+        "files": [
+          {
+            "path": "docs/engine.md",
+            "old_path": null,
+            "status": "added",
+            "is_binary": false,
+            "total_lines": 22,
+            "lines_added": 22,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 0,
+                "type": "addition",
+                "section": "",
+                "start_line": 1,
+                "end_line": 22,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 1,
+                "new_end": 22,
+                "lines_added": 22,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 1,
+                    "text": "# Engine"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 2,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 3,
+                    "text": "- handler 01 applies stock movement 01."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": "- handler 02 applies stock movement 02."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 5,
+                    "text": "- handler 03 applies stock movement 03."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 6,
+                    "text": "- handler 04 applies stock movement 04."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 7,
+                    "text": "- handler 05 applies stock movement 05."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 8,
+                    "text": "- handler 06 applies stock movement 06."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 9,
+                    "text": "- handler 07 applies stock movement 07."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 10,
+                    "text": "- handler 08 applies stock movement 08."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 11,
+                    "text": "- handler 09 applies stock movement 09."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 12,
+                    "text": "- handler 10 applies stock movement 10."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 13,
+                    "text": "- handler 11 applies stock movement 11."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 14,
+                    "text": "- handler 12 applies stock movement 12."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 15,
+                    "text": "- handler 13 applies stock movement 13."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 16,
+                    "text": "- handler 14 applies stock movement 14."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 17,
+                    "text": "- handler 15 applies stock movement 15."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 18,
+                    "text": "- handler 16 applies stock movement 16."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 19,
+                    "text": "- handler 17 applies stock movement 17."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 20,
+                    "text": "- handler 18 applies stock movement 18."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 21,
+                    "text": "- handler 19 applies stock movement 19."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 22,
+                    "text": "- handler 20 applies stock movement 20."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "requirements.txt",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 1,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 1,
+                "type": "modification",
+                "section": "",
+                "start_line": 1,
+                "end_line": 1,
+                "old_start": 1,
+                "old_end": 1,
+                "new_start": 1,
+                "new_end": 1,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 1,
+                    "new_line": null,
+                    "text": "pytest==8.0.0"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 1,
+                    "text": "pytest==8.3.2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "src/config.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 5,
+            "lines_added": 3,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 2,
+                "type": "addition",
+                "section": "DEBUG = False",
+                "start_line": 3,
+                "end_line": 5,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 3,
+                "new_end": 5,
+                "lines_added": 3,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 3,
+                    "text": "POOL_SIZE = 4"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": "TIMEOUT = 30"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 5,
+                    "text": "LOG_LEVEL = \"INFO\""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "src/engine.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 837,
+            "lines_added": 68,
+            "lines_deleted": 31,
+            "hunks": [
+              {
+                "id": 3,
+                "type": "addition",
+                "section": "import math",
+                "start_line": 4,
+                "end_line": 4,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 4,
+                "new_end": 4,
+                "lines_added": 1,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": "import logging"
+                  }
+                ]
+              },
+              {
+                "id": 4,
+                "type": "modification",
+                "section": "def handler_15(payload, stock):",
+                "start_line": 299,
+                "end_line": 299,
+                "old_start": 298,
+                "old_end": 298,
+                "new_start": 299,
+                "new_end": 299,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 298,
+                    "new_line": null,
+                    "text": "        raise ValueError(f\"not enough stock for {sku}\")"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 299,
+                    "text": "        raise ValueError(f\"not enough stock for {sku} (have {stock[sku]}, need {-qty})\")"
+                  }
+                ]
+              },
+              {
+                "id": 5,
+                "type": "modification",
+                "section": "def handler_15(payload, stock):",
+                "start_line": 301,
+                "end_line": 301,
+                "old_start": 300,
+                "old_end": 300,
+                "new_start": 301,
+                "new_end": 301,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 300,
+                    "new_line": null,
+                    "text": "    reorder = stock[sku] < REORDER_LEVEL"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 301,
+                    "text": "    reorder = stock[sku] <= REORDER_LEVEL"
+                  }
+                ]
+              },
+              {
+                "id": 6,
+                "type": "modification",
+                "section": "def handler_15(payload, stock):",
+                "start_line": 308,
+                "end_line": 308,
+                "old_start": 307,
+                "old_end": 307,
+                "new_start": 308,
+                "new_end": 308,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 307,
+                    "new_line": null,
+                    "text": "    audit(record)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 308,
+                    "text": "    audit(record, source=\"engine\")"
+                  }
+                ]
+              },
+              {
+                "id": 7,
+                "type": "modification",
+                "section": "def handler_16(payload, stock):",
+                "start_line": 319,
+                "end_line": 319,
+                "old_start": 318,
+                "old_end": 318,
+                "new_start": 319,
+                "new_end": 319,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 318,
+                    "new_line": null,
+                    "text": "        raise ValueError(f\"not enough stock for {sku}\")"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 319,
+                    "text": "        raise ValueError(f\"not enough stock for {sku} (have {stock[sku]}, need {-qty})\")"
+                  }
+                ]
+              },
+              {
+                "id": 8,
+                "type": "modification",
+                "section": "def handler_16(payload, stock):",
+                "start_line": 321,
+                "end_line": 321,
+                "old_start": 320,
+                "old_end": 320,
+                "new_start": 321,
+                "new_end": 321,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 320,
+                    "new_line": null,
+                    "text": "    reorder = stock[sku] < REORDER_LEVEL"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 321,
+                    "text": "    reorder = stock[sku] <= REORDER_LEVEL"
+                  }
+                ]
+              },
+              {
+                "id": 9,
+                "type": "modification",
+                "section": "def handler_16(payload, stock):",
+                "start_line": 328,
+                "end_line": 328,
+                "old_start": 327,
+                "old_end": 327,
+                "new_start": 328,
+                "new_end": 328,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 327,
+                    "new_line": null,
+                    "text": "    audit(record)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 328,
+                    "text": "    audit(record, source=\"engine\")"
+                  }
+                ]
+              },
+              {
+                "id": 10,
+                "type": "modification",
+                "section": "def handler_17(payload, stock):",
+                "start_line": 339,
+                "end_line": 339,
+                "old_start": 338,
+                "old_end": 338,
+                "new_start": 339,
+                "new_end": 339,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 338,
+                    "new_line": null,
+                    "text": "        raise ValueError(f\"not enough stock for {sku}\")"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 339,
+                    "text": "        raise ValueError(f\"not enough stock for {sku} (have {stock[sku]}, need {-qty})\")"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "type": "modification",
+                "section": "def handler_17(payload, stock):",
+                "start_line": 341,
+                "end_line": 341,
+                "old_start": 340,
+                "old_end": 340,
+                "new_start": 341,
+                "new_end": 341,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 340,
+                    "new_line": null,
+                    "text": "    reorder = stock[sku] < REORDER_LEVEL"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 341,
+                    "text": "    reorder = stock[sku] <= REORDER_LEVEL"
+                  }
+                ]
+              },
+              {
+                "id": 12,
+                "type": "modification",
+                "section": "def handler_17(payload, stock):",
+                "start_line": 348,
+                "end_line": 348,
+                "old_start": 347,
+                "old_end": 347,
+                "new_start": 348,
+                "new_end": 348,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 347,
+                    "new_line": null,
+                    "text": "    audit(record)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 348,
+                    "text": "    audit(record, source=\"engine\")"
+                  }
+                ]
+              },
+              {
+                "id": 13,
+                "type": "modification",
+                "section": "def handler_26(payload, stock):",
+                "start_line": 515,
+                "end_line": 515,
+                "old_start": 514,
+                "old_end": 514,
+                "new_start": 515,
+                "new_end": 515,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 514,
+                    "new_line": null,
+                    "text": "    qty = int(payload[\"qty\"])"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 515,
+                    "text": "    qty = int(float(payload[\"qty\"]))"
+                  }
+                ]
+              },
+              {
+                "id": 14,
+                "type": "addition",
+                "section": "def handler_30(payload, stock):",
+                "start_line": 612,
+                "end_line": 667,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 612,
+                "new_end": 667,
+                "lines_added": 56,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 612,
+                    "text": "def handle_batch(payloads, stock):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 613,
+                    "text": "    \"\"\"Apply many movements at once and return what changed.\"\"\""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 614,
+                    "text": "    changed = {}"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 615,
+                    "text": "    # step 1: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 616,
+                    "text": "    # step 2: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 617,
+                    "text": "    # step 3: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 618,
+                    "text": "    # step 4: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 619,
+                    "text": "    # step 5: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 620,
+                    "text": "    # step 6: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 621,
+                    "text": "    # step 7: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 622,
+                    "text": "    # step 8: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 623,
+                    "text": "    # step 9: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 624,
+                    "text": "    # step 10: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 625,
+                    "text": "    # step 11: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 626,
+                    "text": "    # step 12: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 627,
+                    "text": "    # step 13: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 628,
+                    "text": "    # step 14: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 629,
+                    "text": "    # step 15: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 630,
+                    "text": "    # step 16: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 631,
+                    "text": "    # step 17: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 632,
+                    "text": "    # step 18: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 633,
+                    "text": "    # step 19: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 634,
+                    "text": "    # step 20: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 635,
+                    "text": "    # step 21: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 636,
+                    "text": "    # step 22: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 637,
+                    "text": "    # step 23: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 638,
+                    "text": "    # step 24: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 639,
+                    "text": "    # step 25: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 640,
+                    "text": "    # step 26: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 641,
+                    "text": "    # step 27: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 642,
+                    "text": "    # step 28: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 643,
+                    "text": "    # step 29: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 644,
+                    "text": "    # step 30: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 645,
+                    "text": "    # step 31: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 646,
+                    "text": "    # step 32: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 647,
+                    "text": "    # step 33: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 648,
+                    "text": "    # step 34: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 649,
+                    "text": "    # step 35: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 650,
+                    "text": "    # step 36: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 651,
+                    "text": "    # step 37: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 652,
+                    "text": "    # step 38: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 653,
+                    "text": "    # step 39: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 654,
+                    "text": "    # step 40: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 655,
+                    "text": "    # step 41: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 656,
+                    "text": "    # step 42: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 657,
+                    "text": "    # step 43: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 658,
+                    "text": "    # step 44: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 659,
+                    "text": "    # step 45: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 660,
+                    "text": "    # step 46: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 661,
+                    "text": "    # step 47: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 662,
+                    "text": "    # step 48: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 663,
+                    "text": "    # step 49: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 664,
+                    "text": "    # step 50: check, apply and record the movement"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 665,
+                    "text": "    return changed"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 666,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 667,
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": 15,
+                "type": "deletion",
+                "section": "def handler_36(payload, stock):",
+                "start_line": 788,
+                "end_line": 788,
+                "old_start": 731,
+                "old_end": 750,
+                "new_start": null,
+                "new_end": null,
+                "lines_added": 0,
+                "lines_deleted": 20,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 731,
+                    "new_line": null,
+                    "text": "def handler_37(payload, stock):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 732,
+                    "new_line": null,
+                    "text": "    \"\"\"Apply stock movement 37.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 733,
+                    "new_line": null,
+                    "text": "    sku = payload[\"sku\"]"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 734,
+                    "new_line": null,
+                    "text": "    qty = int(payload[\"qty\"])"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 735,
+                    "new_line": null,
+                    "text": "    if sku not in stock:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 736,
+                    "new_line": null,
+                    "text": "        stock[sku] = 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 737,
+                    "new_line": null,
+                    "text": "    if qty < 0 and stock[sku] + qty < 0:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 738,
+                    "new_line": null,
+                    "text": "        raise ValueError(f\"not enough stock for {sku}\")"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 739,
+                    "new_line": null,
+                    "text": "    stock[sku] += qty"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 740,
+                    "new_line": null,
+                    "text": "    reorder = stock[sku] < REORDER_LEVEL"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 741,
+                    "new_line": null,
+                    "text": "    record = {"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 742,
+                    "new_line": null,
+                    "text": "        \"sku\": sku,"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 743,
+                    "new_line": null,
+                    "text": "        \"qty\": qty,"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 744,
+                    "new_line": null,
+                    "text": "        \"level\": stock[sku],"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 745,
+                    "new_line": null,
+                    "text": "        \"reorder\": reorder,"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 746,
+                    "new_line": null,
+                    "text": "    }"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 747,
+                    "new_line": null,
+                    "text": "    audit(record)"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 748,
+                    "new_line": null,
+                    "text": "    return record"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 749,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 750,
+                    "new_line": null,
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": 16,
+                "type": "modification",
+                "section": "def run():",
+                "start_line": 837,
+                "end_line": 837,
+                "old_start": 800,
+                "old_end": 800,
+                "new_start": 837,
+                "new_end": 837,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 800,
+                    "new_line": null,
+                    "text": "__version__ = \"1.0\""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 837,
+                    "text": "__version__ = \"2.0\""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "src/legacy_utils.py",
+            "old_path": null,
+            "status": "deleted",
+            "is_binary": false,
+            "total_lines": 149,
+            "lines_added": 0,
+            "lines_deleted": 149,
+            "hunks": [
+              {
+                "id": 17,
+                "type": "deletion",
+                "section": "",
+                "start_line": 1,
+                "end_line": 149,
+                "old_start": 1,
+                "old_end": 149,
+                "new_start": null,
+                "new_end": null,
+                "lines_added": 0,
+                "lines_deleted": 149,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 1,
+                    "new_line": null,
+                    "text": "def legacy_01(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 2,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 3,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 4,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 5,
+                    "new_line": null,
+                    "text": "    return value + 1"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 6,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 7,
+                    "new_line": null,
+                    "text": "def legacy_02(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 8,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 9,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 10,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 11,
+                    "new_line": null,
+                    "text": "    return value + 2"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 12,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 13,
+                    "new_line": null,
+                    "text": "def legacy_03(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 14,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 15,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 16,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 17,
+                    "new_line": null,
+                    "text": "    return value + 3"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 18,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 19,
+                    "new_line": null,
+                    "text": "def legacy_04(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 20,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 21,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 22,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 23,
+                    "new_line": null,
+                    "text": "    return value + 4"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 24,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 25,
+                    "new_line": null,
+                    "text": "def legacy_05(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 26,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 27,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 28,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 29,
+                    "new_line": null,
+                    "text": "    return value + 5"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 30,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 31,
+                    "new_line": null,
+                    "text": "def legacy_06(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 32,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 33,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 34,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 35,
+                    "new_line": null,
+                    "text": "    return value + 6"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 36,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 37,
+                    "new_line": null,
+                    "text": "def legacy_07(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 38,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 39,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 40,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 41,
+                    "new_line": null,
+                    "text": "    return value + 7"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 42,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 43,
+                    "new_line": null,
+                    "text": "def legacy_08(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 44,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 45,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 46,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 47,
+                    "new_line": null,
+                    "text": "    return value + 8"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 48,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 49,
+                    "new_line": null,
+                    "text": "def legacy_09(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 50,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 51,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 52,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 53,
+                    "new_line": null,
+                    "text": "    return value + 9"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 54,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 55,
+                    "new_line": null,
+                    "text": "def legacy_10(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 56,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 57,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 58,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 59,
+                    "new_line": null,
+                    "text": "    return value + 10"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 60,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 61,
+                    "new_line": null,
+                    "text": "def legacy_11(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 62,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 63,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 64,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 65,
+                    "new_line": null,
+                    "text": "    return value + 11"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 66,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 67,
+                    "new_line": null,
+                    "text": "def legacy_12(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 68,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 69,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 70,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 71,
+                    "new_line": null,
+                    "text": "    return value + 12"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 72,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 73,
+                    "new_line": null,
+                    "text": "def legacy_13(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 74,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 75,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 76,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 77,
+                    "new_line": null,
+                    "text": "    return value + 13"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 78,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 79,
+                    "new_line": null,
+                    "text": "def legacy_14(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 80,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 81,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 82,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 83,
+                    "new_line": null,
+                    "text": "    return value + 14"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 84,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 85,
+                    "new_line": null,
+                    "text": "def legacy_15(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 86,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 87,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 88,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 89,
+                    "new_line": null,
+                    "text": "    return value + 15"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 90,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 91,
+                    "new_line": null,
+                    "text": "def legacy_16(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 92,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 93,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 94,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 95,
+                    "new_line": null,
+                    "text": "    return value + 16"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 96,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 97,
+                    "new_line": null,
+                    "text": "def legacy_17(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 98,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 99,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 100,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 101,
+                    "new_line": null,
+                    "text": "    return value + 17"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 102,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 103,
+                    "new_line": null,
+                    "text": "def legacy_18(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 104,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 105,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 106,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 107,
+                    "new_line": null,
+                    "text": "    return value + 18"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 108,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 109,
+                    "new_line": null,
+                    "text": "def legacy_19(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 110,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 111,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 112,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 113,
+                    "new_line": null,
+                    "text": "    return value + 19"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 114,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 115,
+                    "new_line": null,
+                    "text": "def legacy_20(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 116,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 117,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 118,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 119,
+                    "new_line": null,
+                    "text": "    return value + 20"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 120,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 121,
+                    "new_line": null,
+                    "text": "def legacy_21(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 122,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 123,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 124,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 125,
+                    "new_line": null,
+                    "text": "    return value + 21"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 126,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 127,
+                    "new_line": null,
+                    "text": "def legacy_22(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 128,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 129,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 130,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 131,
+                    "new_line": null,
+                    "text": "    return value + 22"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 132,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 133,
+                    "new_line": null,
+                    "text": "def legacy_23(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 134,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 135,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 136,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 137,
+                    "new_line": null,
+                    "text": "    return value + 23"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 138,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 139,
+                    "new_line": null,
+                    "text": "def legacy_24(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 140,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 141,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 142,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 143,
+                    "new_line": null,
+                    "text": "    return value + 24"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 144,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 145,
+                    "new_line": null,
+                    "text": "def legacy_25(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 146,
+                    "new_line": null,
+                    "text": "    # Kept for old callers."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 147,
+                    "new_line": null,
+                    "text": "    if value is None:"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 148,
+                    "new_line": null,
+                    "text": "        return 0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 149,
+                    "new_line": null,
+                    "text": "    return value + 25"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "src/models.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 19,
+            "lines_added": 2,
+            "lines_deleted": 2,
+            "hunks": [
+              {
+                "id": 18,
+                "type": "modification",
+                "section": "class Item:",
+                "start_line": 7,
+                "end_line": 7,
+                "old_start": 7,
+                "old_end": 7,
+                "new_start": 7,
+                "new_end": 7,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 7,
+                    "new_line": null,
+                    "text": "        self.name = name"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 7,
+                    "text": "        self.name = name.strip()"
+                  }
+                ]
+              },
+              {
+                "id": 19,
+                "type": "modification",
+                "section": "class Movement:",
+                "start_line": 19,
+                "end_line": 19,
+                "old_start": 19,
+                "old_end": 19,
+                "new_start": 19,
+                "new_end": 19,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 19,
+                    "new_line": null,
+                    "text": "        return self.qty < 0"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 19,
+                    "text": "        return self.qty < 0 and self.item is not None"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "tests/test_engine.py",
+            "old_path": null,
+            "status": "added",
+            "is_binary": false,
+            "total_lines": 85,
+            "lines_added": 85,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 20,
+                "type": "addition",
+                "section": "",
+                "start_line": 1,
+                "end_line": 85,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 1,
+                "new_end": 85,
+                "lines_added": 85,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 1,
+                    "text": "import unittest"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 2,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 3,
+                    "text": "from src.engine import run"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 5,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 6,
+                    "text": "class EngineTest(unittest.TestCase):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 7,
+                    "text": "    def test_movement_01(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 8,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 9,
+                    "text": "        self.assertIn(\"A-1\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 10,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 11,
+                    "text": "    def test_movement_02(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 12,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 13,
+                    "text": "        self.assertIn(\"A-2\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 14,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 15,
+                    "text": "    def test_movement_03(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 16,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 17,
+                    "text": "        self.assertIn(\"A-3\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 18,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 19,
+                    "text": "    def test_movement_04(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 20,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 21,
+                    "text": "        self.assertIn(\"A-4\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 22,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 23,
+                    "text": "    def test_movement_05(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 24,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 25,
+                    "text": "        self.assertIn(\"A-5\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 26,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 27,
+                    "text": "    def test_movement_06(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 28,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 29,
+                    "text": "        self.assertIn(\"A-6\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 30,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 31,
+                    "text": "    def test_movement_07(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 32,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 33,
+                    "text": "        self.assertIn(\"A-7\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 34,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 35,
+                    "text": "    def test_movement_08(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 36,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 37,
+                    "text": "        self.assertIn(\"A-8\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 38,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 39,
+                    "text": "    def test_movement_09(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 40,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 41,
+                    "text": "        self.assertIn(\"A-9\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 42,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 43,
+                    "text": "    def test_movement_10(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 44,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 45,
+                    "text": "        self.assertIn(\"A-10\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 46,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 47,
+                    "text": "    def test_movement_11(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 48,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 49,
+                    "text": "        self.assertIn(\"A-11\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 50,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 51,
+                    "text": "    def test_movement_12(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 52,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 53,
+                    "text": "        self.assertIn(\"A-12\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 54,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 55,
+                    "text": "    def test_movement_13(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 56,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 57,
+                    "text": "        self.assertIn(\"A-13\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 58,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 59,
+                    "text": "    def test_movement_14(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 60,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 61,
+                    "text": "        self.assertIn(\"A-14\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 62,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 63,
+                    "text": "    def test_movement_15(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 64,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 65,
+                    "text": "        self.assertIn(\"A-15\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 66,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 67,
+                    "text": "    def test_movement_16(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 68,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 69,
+                    "text": "        self.assertIn(\"A-16\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 70,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 71,
+                    "text": "    def test_movement_17(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 72,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 73,
+                    "text": "        self.assertIn(\"A-17\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 74,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 75,
+                    "text": "    def test_movement_18(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 76,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 77,
+                    "text": "        self.assertIn(\"A-18\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 78,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 79,
+                    "text": "    def test_movement_19(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 80,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 81,
+                    "text": "        self.assertIn(\"A-19\", stock)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 82,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 83,
+                    "text": "    def test_movement_20(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 84,
+                    "text": "        stock = run()"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 85,
+                    "text": "        self.assertIn(\"A-20\", stock)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "branches": {
+        "schema_version": "1.0",
+        "kind": "branch_graph",
+        "base": "main",
+        "head": "feature/engine-rewrite",
+        "detached": false,
+        "collapsed": true,
+        "truncated": false,
+        "summary": {
+          "branches": 2,
+          "tags": 0,
+          "commits_scanned": 18,
+          "nodes": 4,
+          "lanes": 2
+        },
+        "nodes": [
+          {
+            "row": 0,
+            "lane": 0,
+            "id": "14361cd",
+            "full_id": "14361cdfe7bad98b5e86103e3c5edbb40284a619",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "main",
+                "type": "branch",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Add a changelog",
+            "author": "Demo Dev",
+            "date": "2026-10-13T03:00:00+09:00"
+          },
+          {
+            "row": 1,
+            "lane": 1,
+            "id": "b452ca9",
+            "full_id": "b452ca94f9d3f6bfddfd8732d30f7f69e6669e50",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "feature/engine-rewrite",
+                "type": "branch",
+                "is_head": true
+              }
+            ],
+            "is_head": true,
+            "parent_count": 1,
+            "subject": "Document the engine and remove the legacy utilities",
+            "author": "Demo Dev",
+            "date": "2026-10-13T01:00:00+09:00"
+          },
+          {
+            "row": 2,
+            "lane": 0,
+            "id": "b6407ab",
+            "full_id": "b6407abbc3e80472fb712c4bf6ec4d6df30a3150",
+            "roles": [
+              "fork"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Write the README",
+            "author": "Demo Dev",
+            "date": "2026-10-12T13:00:00+09:00"
+          },
+          {
+            "row": 3,
+            "lane": 0,
+            "id": "ab75948",
+            "full_id": "ab75948bc789eb6b9149a5b4e5ce9641f3ab32df",
+            "roles": [
+              "root"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 0,
+            "subject": "Add the engine skeleton",
+            "author": "Demo Dev",
+            "date": "2026-10-12T10:00:00+09:00"
+          }
+        ],
+        "edges": [
+          {
+            "from_row": 0,
+            "to_row": 2,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 1
+          },
+          {
+            "from_row": 1,
+            "to_row": 2,
+            "lane": 1,
+            "type": "first_parent",
+            "hidden_commits": 11
+          },
+          {
+            "from_row": 2,
+            "to_row": 3,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 2
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "tip": "14361cd",
+            "row": 0,
+            "lane": 0,
+            "is_base": true,
+            "is_head": false,
+            "ahead": 0,
+            "behind": 0,
+            "merged_into_base": null,
+            "fork_point": null
+          },
+          {
+            "name": "feature/engine-rewrite",
+            "tip": "b452ca9",
+            "row": 1,
+            "lane": 1,
+            "is_base": false,
+            "is_head": true,
+            "ahead": 12,
+            "behind": 2,
+            "merged_into_base": false,
+            "fork_point": "b6407ab"
+          }
+        ]
+      },
+      "pins": {
+        "schema_version": "1.0",
+        "kind": "branch_pins",
+        "width": 60,
+        "height": 40,
+        "legend": {
+          "#": "raised pin",
+          ".": "flat pin"
+        },
+        "nodes_per_page": 7,
+        "pages": [
+          {
+            "page": 0,
+            "first_row": 0,
+            "last_row": 3,
+            "has_more_above": false,
+            "has_more_below": false,
+            "overflow": false,
+            "pins": [
+              "............................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "............................................................",
+              "..#.........................................................",
+              ".......###..................................................",
+              "..#....###..................................................",
+              ".......###..................................................",
+              "..#.....#...................................................",
+              "............................................................",
+              "..#.#.#.#...................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "............................................................",
+              "..#.........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "03_refactor_renames",
+      "title": "Refactor: renames, deletions and unusual files",
+      "description": "A flat project reorganised into a package: two renamed files that were also edited, a deleted file, an empty new file, a new test, three pure deletions in one file, a binary file and a mode-only change.",
+      "git_command": "git diff main...refactor/package-layout",
+      "files": {
+        "diff": "03_refactor_renames/diff.json",
+        "branches": "03_refactor_renames/branches.json",
+        "pins": "03_refactor_renames/pins.json"
+      },
+      "facts": {
+        "files": 8,
+        "hunks": 9,
+        "lines_added": 19,
+        "lines_deleted": 53,
+        "graph_nodes": 3,
+        "graph_lanes": 2,
+        "pin_pages": 1
+      },
+      "notes": [
+        "Files with status renamed (old_path is set), deleted, added and modified are all present.",
+        "weather/__init__.py is empty and logo.png is binary: no hunks, so HunkBrowser skips them.",
+        "run.sh only changes its executable bit: no hunks and total_lines is null.",
+        "config.py has three pure deletions (start, middle and end of the file). Each one is anchored on the line that took its place, so none lies outside the file.",
+        "main carries the annotated tag v0.1: it shows up in branches.json and as a node."
+      ],
+      "diff": {
+        "schema_version": "1.0",
+        "git_args": [
+          "main...refactor/package-layout"
+        ],
+        "summary": {
+          "files_changed": 8,
+          "hunks": 9,
+          "lines_added": 19,
+          "lines_deleted": 53
+        },
+        "files": [
+          {
+            "path": "config.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 9,
+            "lines_added": 0,
+            "lines_deleted": 10,
+            "hunks": [
+              {
+                "id": 0,
+                "type": "deletion",
+                "section": "",
+                "start_line": 1,
+                "end_line": 1,
+                "old_start": 1,
+                "old_end": 3,
+                "new_start": null,
+                "new_end": null,
+                "lines_added": 0,
+                "lines_deleted": 3,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 1,
+                    "new_line": null,
+                    "text": "# Configuration for the weather tool."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 2,
+                    "new_line": null,
+                    "text": "# Edit the values below."
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 3,
+                    "new_line": null,
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": 1,
+                "type": "deletion",
+                "section": "UNITS = \"C\"",
+                "start_line": 4,
+                "end_line": 4,
+                "old_start": 7,
+                "old_end": 11,
+                "new_start": null,
+                "new_end": null,
+                "lines_added": 0,
+                "lines_deleted": 5,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 7,
+                    "new_line": null,
+                    "text": "# Retry settings (unused)"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 8,
+                    "new_line": null,
+                    "text": "RETRIES = 3"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 9,
+                    "new_line": null,
+                    "text": "TIMEOUT = 10"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 10,
+                    "new_line": null,
+                    "text": "BACKOFF = 2.0"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 11,
+                    "new_line": null,
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "type": "deletion",
+                "section": "DEBUG = False",
+                "start_line": 9,
+                "end_line": 9,
+                "old_start": 18,
+                "old_end": 19,
+                "new_start": null,
+                "new_end": null,
+                "lines_added": 0,
+                "lines_deleted": 2,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 18,
+                    "new_line": null,
+                    "text": "VERBOSE = False"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 19,
+                    "new_line": null,
+                    "text": "TRACE = False"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "legacy.py",
+            "old_path": null,
+            "status": "deleted",
+            "is_binary": false,
+            "total_lines": 38,
+            "lines_added": 0,
+            "lines_deleted": 38,
+            "hunks": [
+              {
+                "id": 3,
+                "type": "deletion",
+                "section": "",
+                "start_line": 1,
+                "end_line": 38,
+                "old_start": 1,
+                "old_end": 38,
+                "new_start": null,
+                "new_end": null,
+                "lines_added": 0,
+                "lines_deleted": 38,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 1,
+                    "new_line": null,
+                    "text": "def old_read(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 2,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new read code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 3,
+                    "new_line": null,
+                    "text": "    return value"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 4,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 5,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 6,
+                    "new_line": null,
+                    "text": "def old_write(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 7,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new write code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 8,
+                    "new_line": null,
+                    "text": "    return value"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 9,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 10,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 11,
+                    "new_line": null,
+                    "text": "def old_parse(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 12,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new parse code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 13,
+                    "new_line": null,
+                    "text": "    return value"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 14,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 15,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 16,
+                    "new_line": null,
+                    "text": "def old_print(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 17,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new print code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 18,
+                    "new_line": null,
+                    "text": "    return value"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 19,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 20,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 21,
+                    "new_line": null,
+                    "text": "def old_fetch(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 22,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new fetch code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 23,
+                    "new_line": null,
+                    "text": "    return value"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 24,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 25,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 26,
+                    "new_line": null,
+                    "text": "def old_sort(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 27,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new sort code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 28,
+                    "new_line": null,
+                    "text": "    return value"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 29,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 30,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 31,
+                    "new_line": null,
+                    "text": "def old_merge(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 32,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new merge code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 33,
+                    "new_line": null,
+                    "text": "    return value"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 34,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 35,
+                    "new_line": null,
+                    "text": ""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 36,
+                    "new_line": null,
+                    "text": "def old_clean(value):"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 37,
+                    "new_line": null,
+                    "text": "    \"\"\"Replaced by the new clean code.\"\"\""
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 38,
+                    "new_line": null,
+                    "text": "    return value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "logo.png",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": true,
+            "total_lines": null,
+            "lines_added": 0,
+            "lines_deleted": 0,
+            "hunks": []
+          },
+          {
+            "path": "run.sh",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": null,
+            "lines_added": 0,
+            "lines_deleted": 0,
+            "hunks": []
+          },
+          {
+            "path": "tests/test_cli.py",
+            "old_path": null,
+            "status": "added",
+            "is_binary": false,
+            "total_lines": 14,
+            "lines_added": 14,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 4,
+                "type": "addition",
+                "section": "",
+                "start_line": 1,
+                "end_line": 14,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 1,
+                "new_end": 14,
+                "lines_added": 14,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 1,
+                    "text": "import unittest"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 2,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 3,
+                    "text": "from weather.cli import run"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 5,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 6,
+                    "text": "class CliTest(unittest.TestCase):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 7,
+                    "text": "    def test_known_city(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 8,
+                    "text": "        self.assertEqual(run([\"--city=seoul\"]), 0)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 9,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 10,
+                    "text": "    def test_unknown_city(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 11,
+                    "text": "        self.assertEqual(run([\"--city=atlantis\"]), 2)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 12,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 13,
+                    "text": "    def test_default_city(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 14,
+                    "text": "        self.assertEqual(run([]), 0)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "weather/__init__.py",
+            "old_path": null,
+            "status": "added",
+            "is_binary": false,
+            "total_lines": 0,
+            "lines_added": 0,
+            "lines_deleted": 0,
+            "hunks": []
+          },
+          {
+            "path": "weather/cli.py",
+            "old_path": "main.py",
+            "status": "renamed",
+            "is_binary": false,
+            "total_lines": 29,
+            "lines_added": 4,
+            "lines_deleted": 4,
+            "hunks": [
+              {
+                "id": 5,
+                "type": "modification",
+                "section": "from config import DEFAULT_CITY, UNITS",
+                "start_line": 6,
+                "end_line": 6,
+                "old_start": 6,
+                "old_end": 6,
+                "new_start": 6,
+                "new_end": 6,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 6,
+                    "new_line": null,
+                    "text": "from utils import format_temperature, load_cities, parse_args"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 6,
+                    "text": "from weather.helpers import format_temperature, load_cities, parse_args"
+                  }
+                ]
+              },
+              {
+                "id": 6,
+                "type": "modification",
+                "section": "def show(city, temperature):",
+                "start_line": 10,
+                "end_line": 10,
+                "old_start": 10,
+                "old_end": 10,
+                "new_start": 10,
+                "new_end": 10,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 10,
+                    "new_line": null,
+                    "text": "    print(f\"{city}: {format_temperature(temperature, UNITS)}\")"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 10,
+                    "text": "    print(f\"{city.title()}: {format_temperature(temperature, UNITS)}\")"
+                  }
+                ]
+              },
+              {
+                "id": 7,
+                "type": "modification",
+                "section": "def run(argv):",
+                "start_line": 24,
+                "end_line": 25,
+                "old_start": 24,
+                "old_end": 25,
+                "new_start": 24,
+                "new_end": 25,
+                "lines_added": 2,
+                "lines_deleted": 2,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 24,
+                    "new_line": null,
+                    "text": "def main():"
+                  },
+                  {
+                    "type": "deletion",
+                    "old_line": 25,
+                    "new_line": null,
+                    "text": "    sys.exit(run(sys.argv[1:]))"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 24,
+                    "text": "def main(argv=None):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 25,
+                    "text": "    sys.exit(run(sys.argv[1:] if argv is None else argv))"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "weather/helpers.py",
+            "old_path": "utils.py",
+            "status": "renamed",
+            "is_binary": false,
+            "total_lines": 23,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 8,
+                "type": "modification",
+                "section": "def load_cities():",
+                "start_line": 15,
+                "end_line": 15,
+                "old_start": 15,
+                "old_end": 15,
+                "new_start": 15,
+                "new_end": 15,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 15,
+                    "new_line": null,
+                    "text": "    return {\"seoul\": 21.5, \"ansan\": 20.9, \"mexico city\": 18.2}"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 15,
+                    "text": "    return {\"seoul\": 21.5, \"ansan\": 20.9, \"mexico city\": 18.2, \"busan\": 22.4}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "branches": {
+        "schema_version": "1.0",
+        "kind": "branch_graph",
+        "base": "main",
+        "head": "refactor/package-layout",
+        "detached": false,
+        "collapsed": true,
+        "truncated": false,
+        "summary": {
+          "branches": 2,
+          "tags": 1,
+          "commits_scanned": 6,
+          "nodes": 3,
+          "lanes": 2
+        },
+        "nodes": [
+          {
+            "row": 0,
+            "lane": 1,
+            "id": "68d6a89",
+            "full_id": "68d6a8959b7458a78a097060bd443ab761ba21ba",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "refactor/package-layout",
+                "type": "branch",
+                "is_head": true
+              }
+            ],
+            "is_head": true,
+            "parent_count": 1,
+            "subject": "Refresh the logo and make run.sh executable",
+            "author": "Demo Dev",
+            "date": "2026-10-19T16:00:00+09:00"
+          },
+          {
+            "row": 1,
+            "lane": 0,
+            "id": "f6d9c25",
+            "full_id": "f6d9c25cd5f0e708e2aac3b8a79929037f22fdd9",
+            "roles": [],
+            "refs": [
+              {
+                "name": "main",
+                "type": "branch",
+                "is_head": false
+              },
+              {
+                "name": "v0.1",
+                "type": "tag",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Add a README",
+            "author": "Demo Dev",
+            "date": "2026-10-19T11:00:00+09:00"
+          },
+          {
+            "row": 2,
+            "lane": 0,
+            "id": "ba9f4a2",
+            "full_id": "ba9f4a2a3b7ccc180b4eb13d1a0e21b2bb7ebe75",
+            "roles": [
+              "root"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 0,
+            "subject": "First version of the weather tool",
+            "author": "Demo Dev",
+            "date": "2026-10-19T10:00:00+09:00"
+          }
+        ],
+        "edges": [
+          {
+            "from_row": 0,
+            "to_row": 1,
+            "lane": 1,
+            "type": "first_parent",
+            "hidden_commits": 3
+          },
+          {
+            "from_row": 1,
+            "to_row": 2,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 0
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "tip": "f6d9c25",
+            "row": 1,
+            "lane": 0,
+            "is_base": true,
+            "is_head": false,
+            "ahead": 0,
+            "behind": 0,
+            "merged_into_base": null,
+            "fork_point": null
+          },
+          {
+            "name": "refactor/package-layout",
+            "tip": "68d6a89",
+            "row": 0,
+            "lane": 1,
+            "is_base": false,
+            "is_head": true,
+            "ahead": 4,
+            "behind": 0,
+            "merged_into_base": false,
+            "fork_point": "f6d9c25"
+          }
+        ]
+      },
+      "pins": {
+        "schema_version": "1.0",
+        "kind": "branch_pins",
+        "width": 60,
+        "height": 40,
+        "legend": {
+          "#": "raised pin",
+          ".": "flat pin"
+        },
+        "nodes_per_page": 7,
+        "pages": [
+          {
+            "page": 0,
+            "first_row": 0,
+            "last_row": 2,
+            "has_more_above": false,
+            "has_more_below": false,
+            "overflow": false,
+            "pins": [
+              "............................................................",
+              ".......###..................................................",
+              ".......###..................................................",
+              ".......###..................................................",
+              "........#...................................................",
+              "............................................................",
+              "..#.#.#.#...................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "..#.........................................................",
+              "..#.........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "04_parallel_branches",
+      "title": "Parallel branches and merge commits",
+      "description": "Five branches and a tag: login is merged into main, a hotfix returns with a second merge commit, release/1.0 marks the tag, and feature/payments is still open and has fallen behind main.",
+      "git_command": "git diff main...feature/payments",
+      "files": {
+        "diff": "04_parallel_branches/diff.json",
+        "branches": "04_parallel_branches/branches.json",
+        "pins": "04_parallel_branches/pins.json"
+      },
+      "facts": {
+        "files": 3,
+        "hunks": 3,
+        "lines_added": 19,
+        "lines_deleted": 1,
+        "graph_nodes": 8,
+        "graph_lanes": 3,
+        "pin_pages": 2
+      },
+      "notes": [
+        "The graph has 8 nodes on 3 lanes, so it needs 2 pages of 7 nodes: this is the example for paging.",
+        "The two merge commits are drawn as a plus sign; the tag v1.0 and release/1.0 label the same node.",
+        "Reviewing feature/payments as a pull request: three dots list 3 files; two dots (git diff main feature/payments) would list 6 files, because main has moved on. Use three dots.",
+        "feature/login and hotfix/typo are already merged: merged_into_base is true for both."
+      ],
+      "diff": {
+        "schema_version": "1.0",
+        "git_args": [
+          "main...feature/payments"
+        ],
+        "summary": {
+          "files_changed": 3,
+          "hunks": 3,
+          "lines_added": 19,
+          "lines_deleted": 1
+        },
+        "files": [
+          {
+            "path": "app.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 27,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 0,
+                "type": "modification",
+                "section": "from products import list_products",
+                "start_line": 4,
+                "end_line": 4,
+                "old_start": 4,
+                "old_end": 4,
+                "new_start": 4,
+                "new_end": 4,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 4,
+                    "new_line": null,
+                    "text": "# imports added by features go here"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": "from payments import Payment"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "payments.py",
+            "old_path": null,
+            "status": "added",
+            "is_binary": false,
+            "total_lines": 16,
+            "lines_added": 16,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 1,
+                "type": "addition",
+                "section": "",
+                "start_line": 1,
+                "end_line": 16,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 1,
+                "new_end": 16,
+                "lines_added": 16,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 1,
+                    "text": "\"\"\"Payments.\"\"\""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 2,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 3,
+                    "text": "from products import find_product"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 5,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 6,
+                    "text": "class Payment:"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 7,
+                    "text": "    def __init__(self, product_id, card):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 8,
+                    "text": "        self.product = find_product(product_id)"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 9,
+                    "text": "        self.card = card"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 10,
+                    "text": ""
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 11,
+                    "text": "    def total(self):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 12,
+                    "text": "        return self.product[\"price\"] if self.product else 0"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 13,
+                    "text": "def charge(payment):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 14,
+                    "text": "    if not payment.card:"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 15,
+                    "text": "        raise ValueError(\"card declined\" if payment.card == \"0000\" else \"no card\")"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 16,
+                    "text": "    return {\"charged\": payment.total()}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "products.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 18,
+            "lines_added": 2,
+            "lines_deleted": 0,
+            "hunks": [
+              {
+                "id": 2,
+                "type": "addition",
+                "section": "def find_product(product_id):",
+                "start_line": 17,
+                "end_line": 18,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 17,
+                "new_end": 18,
+                "lines_added": 2,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 17,
+                    "text": "def price_cents(product):"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 18,
+                    "text": "    return round(product[\"price\"] * 100)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "branches": {
+        "schema_version": "1.0",
+        "kind": "branch_graph",
+        "base": "main",
+        "head": "feature/payments",
+        "detached": false,
+        "collapsed": true,
+        "truncated": false,
+        "summary": {
+          "branches": 5,
+          "tags": 1,
+          "commits_scanned": 12,
+          "nodes": 8,
+          "lanes": 3
+        },
+        "nodes": [
+          {
+            "row": 0,
+            "lane": 0,
+            "id": "27e353a",
+            "full_id": "27e353ac94a8feeea4d47a93ba109fbc1438d4b9",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "main",
+                "type": "branch",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Start 1.1 development",
+            "author": "Demo Dev",
+            "date": "2026-10-26T22:00:00+09:00"
+          },
+          {
+            "row": 1,
+            "lane": 0,
+            "id": "ac3f409",
+            "full_id": "ac3f4097ccc6e5ad6cea7d3f3c883816563ea299",
+            "roles": [
+              "merge"
+            ],
+            "refs": [
+              {
+                "name": "release/1.0",
+                "type": "branch",
+                "is_head": false
+              },
+              {
+                "name": "v1.0",
+                "type": "tag",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 2,
+            "subject": "Merge hotfix/typo",
+            "author": "Demo Dev",
+            "date": "2026-10-26T20:00:00+09:00"
+          },
+          {
+            "row": 2,
+            "lane": 1,
+            "id": "bc8e79e",
+            "full_id": "bc8e79e7f90fac869992d9bd0b96f68c042dfb15",
+            "roles": [],
+            "refs": [
+              {
+                "name": "hotfix/typo",
+                "type": "branch",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Fix a typo in a product name",
+            "author": "Demo Dev",
+            "date": "2026-10-26T19:00:00+09:00"
+          },
+          {
+            "row": 3,
+            "lane": 0,
+            "id": "c96104b",
+            "full_id": "c96104bbf20dd637c9857a132cfb543c2d115db5",
+            "roles": [
+              "fork",
+              "merge"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 2,
+            "subject": "Merge feature/login",
+            "author": "Demo Dev",
+            "date": "2026-10-26T18:00:00+09:00"
+          },
+          {
+            "row": 4,
+            "lane": 1,
+            "id": "8c828f5",
+            "full_id": "8c828f59295cfd08d93739193714c8776506e1b6",
+            "roles": [],
+            "refs": [
+              {
+                "name": "feature/login",
+                "type": "branch",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Add the login route",
+            "author": "Demo Dev",
+            "date": "2026-10-26T14:00:00+09:00"
+          },
+          {
+            "row": 5,
+            "lane": 2,
+            "id": "3fc3c00",
+            "full_id": "3fc3c00dadb155e6b97c6ab51e9ac90bc517bab4",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "feature/payments",
+                "type": "branch",
+                "is_head": true
+              }
+            ],
+            "is_head": true,
+            "parent_count": 1,
+            "subject": "Handle declined cards",
+            "author": "Demo Dev",
+            "date": "2026-10-26T16:00:00+09:00"
+          },
+          {
+            "row": 6,
+            "lane": 0,
+            "id": "1abddcc",
+            "full_id": "1abddccef701351046936b20388185849c4a0214",
+            "roles": [
+              "fork"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Add product lookup",
+            "author": "Demo Dev",
+            "date": "2026-10-26T11:00:00+09:00"
+          },
+          {
+            "row": 7,
+            "lane": 0,
+            "id": "fdb6b10",
+            "full_id": "fdb6b1078da86ed73a23bed92da73d26e1919a0d",
+            "roles": [
+              "root"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 0,
+            "subject": "Start the shop API",
+            "author": "Demo Dev",
+            "date": "2026-10-26T10:00:00+09:00"
+          }
+        ],
+        "edges": [
+          {
+            "from_row": 0,
+            "to_row": 1,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 0
+          },
+          {
+            "from_row": 1,
+            "to_row": 3,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 0
+          },
+          {
+            "from_row": 1,
+            "to_row": 2,
+            "lane": 1,
+            "type": "merge",
+            "hidden_commits": 0
+          },
+          {
+            "from_row": 2,
+            "to_row": 3,
+            "lane": 1,
+            "type": "first_parent",
+            "hidden_commits": 0
+          },
+          {
+            "from_row": 3,
+            "to_row": 6,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 1
+          },
+          {
+            "from_row": 3,
+            "to_row": 4,
+            "lane": 1,
+            "type": "merge",
+            "hidden_commits": 0
+          },
+          {
+            "from_row": 4,
+            "to_row": 6,
+            "lane": 1,
+            "type": "first_parent",
+            "hidden_commits": 1
+          },
+          {
+            "from_row": 5,
+            "to_row": 6,
+            "lane": 2,
+            "type": "first_parent",
+            "hidden_commits": 2
+          },
+          {
+            "from_row": 6,
+            "to_row": 7,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 0
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "tip": "27e353a",
+            "row": 0,
+            "lane": 0,
+            "is_base": true,
+            "is_head": false,
+            "ahead": 0,
+            "behind": 0,
+            "merged_into_base": null,
+            "fork_point": null
+          },
+          {
+            "name": "feature/payments",
+            "tip": "3fc3c00",
+            "row": 5,
+            "lane": 2,
+            "is_base": false,
+            "is_head": true,
+            "ahead": 3,
+            "behind": 7,
+            "merged_into_base": false,
+            "fork_point": "1abddcc"
+          },
+          {
+            "name": "feature/login",
+            "tip": "8c828f5",
+            "row": 4,
+            "lane": 1,
+            "is_base": false,
+            "is_head": false,
+            "ahead": 0,
+            "behind": 5,
+            "merged_into_base": true,
+            "fork_point": "8c828f5"
+          },
+          {
+            "name": "hotfix/typo",
+            "tip": "bc8e79e",
+            "row": 2,
+            "lane": 1,
+            "is_base": false,
+            "is_head": false,
+            "ahead": 0,
+            "behind": 2,
+            "merged_into_base": true,
+            "fork_point": "bc8e79e"
+          },
+          {
+            "name": "release/1.0",
+            "tip": "ac3f409",
+            "row": 1,
+            "lane": 0,
+            "is_base": false,
+            "is_head": false,
+            "ahead": 0,
+            "behind": 1,
+            "merged_into_base": true,
+            "fork_point": "ac3f409"
+          }
+        ]
+      },
+      "pins": {
+        "schema_version": "1.0",
+        "kind": "branch_pins",
+        "width": 60,
+        "height": 40,
+        "legend": {
+          "#": "raised pin",
+          ".": "flat pin"
+        },
+        "nodes_per_page": 7,
+        "pages": [
+          {
+            "page": 0,
+            "first_row": 0,
+            "last_row": 6,
+            "has_more_above": false,
+            "has_more_below": true,
+            "overflow": false,
+            "pins": [
+              "............................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "..#.........................................................",
+              "..#.........................................................",
+              "..#.........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "..#######...................................................",
+              "..#.....#...................................................",
+              "..#.....#...................................................",
+              "..#....###..................................................",
+              "..#....###..................................................",
+              "..#....###..................................................",
+              "..#.....#...................................................",
+              "..#.....#...................................................",
+              "..#######...................................................",
+              "..#.........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "..#######...................................................",
+              "........#...................................................",
+              "..#.....#...................................................",
+              ".......###..................................................",
+              "..#....###..................................................",
+              ".......###..................................................",
+              "..#.....#...................................................",
+              "............................................................",
+              "..#.....#...................................................",
+              ".............###............................................",
+              "..#.....#....###............................................",
+              ".............###............................................",
+              "..#.....#.....#.............................................",
+              "............................................................",
+              "..#.#.#.#.#.#.#.............................................",
+              ".###........................................................",
+              ".###.....................................................###",
+              ".###......................................................#."
+            ]
+          },
+          {
+            "page": 1,
+            "first_row": 7,
+            "last_row": 7,
+            "has_more_above": true,
+            "has_more_below": false,
+            "overflow": false,
+            "pins": [
+              "..#.......................................................#.",
+              ".###.....................................................###",
+              ".###........................................................",
+              ".###........................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "05_conflict_and_unicode",
+      "title": "Merge in conflict and awkward text",
+      "description": "A merge of feature/translate into main stopped on a conflict in notes.txt, and five other files were edited while it was unresolved. Those files hold Korean text (and a Korean name), tabs, CRLF line endings, a line of over 300 characters and a missing final newline.",
+      "git_command": "git diff",
+      "files": {
+        "diff": "05_conflict_and_unicode/diff.json",
+        "branches": "05_conflict_and_unicode/branches.json",
+        "pins": "05_conflict_and_unicode/pins.json"
+      },
+      "facts": {
+        "files": 6,
+        "hunks": 6,
+        "lines_added": 6,
+        "lines_deleted": 5,
+        "graph_nodes": 3,
+        "graph_lanes": 2,
+        "pin_pages": 1
+      },
+      "notes": [
+        "notes.txt has status unmerged, no hunks and total_lines null: conflicts are reported but not parsed (an idea for later: read the <<<<<<< markers).",
+        "The line text in HunkBrowser's braille row is 8-dot computer braille: Korean characters have no cell there (they become '?') and the row is cut at 20 cells; F4 reads the whole line.",
+        "Tabs are replaced by a space on that row, CRLF is stripped (text has no \\r), and no_newline.txt is an ordinary modification.",
+        "HEAD is on main, in the middle of the merge: branches.json shows main and feature/translate one commit apart in each direction."
+      ],
+      "diff": {
+        "schema_version": "1.0",
+        "git_args": [],
+        "summary": {
+          "files_changed": 6,
+          "hunks": 6,
+          "lines_added": 6,
+          "lines_deleted": 5
+        },
+        "files": [
+          {
+            "path": "notes.txt",
+            "old_path": null,
+            "status": "unmerged",
+            "is_binary": false,
+            "total_lines": null,
+            "lines_added": 0,
+            "lines_deleted": 0,
+            "hunks": []
+          },
+          {
+            "path": "crlf.txt",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 4,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 0,
+                "type": "modification",
+                "section": "one",
+                "start_line": 2,
+                "end_line": 2,
+                "old_start": 2,
+                "old_end": 2,
+                "new_start": 2,
+                "new_end": 2,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 2,
+                    "new_line": null,
+                    "text": "two"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 2,
+                    "text": "TWO"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "long_lines.txt",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 3,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 1,
+                "type": "modification",
+                "section": "short first line",
+                "start_line": 2,
+                "end_line": 2,
+                "old_start": 2,
+                "old_end": 2,
+                "new_start": 2,
+                "new_end": 2,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 2,
+                    "new_line": null,
+                    "text": "word001 word002 word003 word004 word005 word006 word007 word008 word009 word010 word011 word012 word013 word014 word015 word016 word017 word018 word019 word020 word021 word022 word023 word024 word025 word026 word027 word028 word029 word030 word031 word032 word033 word034 word035 word036 word037 word038 word039 word040 end"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 2,
+                    "text": "word001 word002 word003 word004 word005 word006 word007 word008 word009 word010 word011 word012 word013 word014 word015 word016 word017 word018 word019 word020 word021 word022 word023 word024 word025 word026 word027 word028 word029 word030 word031 word032 word033 word034 word035 word036 word037 word038 word039 word040 finish"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "no_newline.txt",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 2,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 2,
+                "type": "modification",
+                "section": "alpha",
+                "start_line": 2,
+                "end_line": 2,
+                "old_start": 2,
+                "old_end": 2,
+                "new_start": 2,
+                "new_end": 2,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 2,
+                    "new_line": null,
+                    "text": "beta"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 2,
+                    "text": "gamma"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "tabs.py",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 5,
+            "lines_added": 1,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 3,
+                "type": "modification",
+                "section": "def total(values):",
+                "start_line": 4,
+                "end_line": 4,
+                "old_start": 4,
+                "old_end": 4,
+                "new_start": 4,
+                "new_end": 4,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 4,
+                    "new_line": null,
+                    "text": "\t\ttotal += value"
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 4,
+                    "text": "\t\ttotal += abs(value)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "한글.md",
+            "old_path": null,
+            "status": "modified",
+            "is_binary": false,
+            "total_lines": 7,
+            "lines_added": 2,
+            "lines_deleted": 1,
+            "hunks": [
+              {
+                "id": 4,
+                "type": "modification",
+                "section": "",
+                "start_line": 3,
+                "end_line": 3,
+                "old_start": 3,
+                "old_end": 3,
+                "new_start": 3,
+                "new_end": 3,
+                "lines_added": 1,
+                "lines_deleted": 1,
+                "lines": [
+                  {
+                    "type": "deletion",
+                    "old_line": 3,
+                    "new_line": null,
+                    "text": "간단한 메모 프로그램입니다."
+                  },
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 3,
+                    "text": "간단하고 빠른 메모 프로그램입니다."
+                  }
+                ]
+              },
+              {
+                "id": 5,
+                "type": "addition",
+                "section": "",
+                "start_line": 7,
+                "end_line": 7,
+                "old_start": null,
+                "old_end": null,
+                "new_start": 7,
+                "new_end": 7,
+                "lines_added": 1,
+                "lines_deleted": 0,
+                "lines": [
+                  {
+                    "type": "addition",
+                    "old_line": null,
+                    "new_line": 7,
+                    "text": "- 메모 삭제"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "branches": {
+        "schema_version": "1.0",
+        "kind": "branch_graph",
+        "base": "main",
+        "head": "main",
+        "detached": false,
+        "collapsed": true,
+        "truncated": false,
+        "summary": {
+          "branches": 2,
+          "tags": 0,
+          "commits_scanned": 3,
+          "nodes": 3,
+          "lanes": 2
+        },
+        "nodes": [
+          {
+            "row": 0,
+            "lane": 0,
+            "id": "6d24f42",
+            "full_id": "6d24f4241e1bfb81aa3b26beb9373fa81b1bda24",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "main",
+                "type": "branch",
+                "is_head": true
+              }
+            ],
+            "is_head": true,
+            "parent_count": 1,
+            "subject": "Reword the welcome line",
+            "author": "Demo Dev",
+            "date": "2026-11-02T12:00:00+09:00"
+          },
+          {
+            "row": 1,
+            "lane": 1,
+            "id": "df6ba1a",
+            "full_id": "df6ba1a6bebb82227777a02dec7090f6aed395d6",
+            "roles": [
+              "tip"
+            ],
+            "refs": [
+              {
+                "name": "feature/translate",
+                "type": "branch",
+                "is_head": false
+              }
+            ],
+            "is_head": false,
+            "parent_count": 1,
+            "subject": "Translate the welcome line to Spanish",
+            "author": "Demo Dev",
+            "date": "2026-11-02T11:00:00+09:00"
+          },
+          {
+            "row": 2,
+            "lane": 0,
+            "id": "9b75953",
+            "full_id": "9b75953dfad378a2c860097bb203ea319f3f3c93",
+            "roles": [
+              "fork",
+              "root"
+            ],
+            "refs": [],
+            "is_head": false,
+            "parent_count": 0,
+            "subject": "Add the notes app",
+            "author": "Demo Dev",
+            "date": "2026-11-02T10:00:00+09:00"
+          }
+        ],
+        "edges": [
+          {
+            "from_row": 0,
+            "to_row": 2,
+            "lane": 0,
+            "type": "first_parent",
+            "hidden_commits": 0
+          },
+          {
+            "from_row": 1,
+            "to_row": 2,
+            "lane": 1,
+            "type": "first_parent",
+            "hidden_commits": 0
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "tip": "6d24f42",
+            "row": 0,
+            "lane": 0,
+            "is_base": true,
+            "is_head": true,
+            "ahead": 0,
+            "behind": 0,
+            "merged_into_base": null,
+            "fork_point": null
+          },
+          {
+            "name": "feature/translate",
+            "tip": "df6ba1a",
+            "row": 1,
+            "lane": 1,
+            "is_base": false,
+            "is_head": false,
+            "ahead": 1,
+            "behind": 1,
+            "merged_into_base": false,
+            "fork_point": "9b75953"
+          }
+        ]
+      },
+      "pins": {
+        "schema_version": "1.0",
+        "kind": "branch_pins",
+        "width": 60,
+        "height": 40,
+        "legend": {
+          "#": "raised pin",
+          ".": "flat pin"
+        },
+        "nodes_per_page": 7,
+        "pages": [
+          {
+            "page": 0,
+            "first_row": 0,
+            "last_row": 2,
+            "has_more_above": false,
+            "has_more_below": false,
+            "overflow": false,
+            "pins": [
+              "............................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "..#.........................................................",
+              "..#.........................................................",
+              "..#.........................................................",
+              "..#....###..................................................",
+              "..#....###..................................................",
+              "..#....###..................................................",
+              "..#.....#...................................................",
+              "..#.....#...................................................",
+              "..#######...................................................",
+              ".###........................................................",
+              ".###........................................................",
+              ".###........................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................",
+              "............................................................"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
