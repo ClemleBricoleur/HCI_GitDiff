@@ -228,6 +228,38 @@ class FileStatuses(GitRepoCase):
         f = result["files"][0]
         self.assertEqual((f["path"], f["status"], f["hunks"]), ("a.txt", "unmerged", []))
 
+    def test_staged_diff_in_the_middle_of_a_conflict(self):
+        # `git diff --staged` prints only "* Unmerged path a.txt" for the conflict.
+        # It used to be rejected as "not a unified diff".
+        self.git("checkout", "-q", "-b", "other")
+        self.write("a.txt", TEN.replace("l5\n", "OTHER\n"))
+        self.write("new.txt", "x\ny\n")
+        self.commit("other")
+        self.git("checkout", "-q", "main")
+        self.write("a.txt", TEN.replace("l5\n", "MAIN\n"))
+        self.commit("main")
+        self.git("merge", "other", check=False)
+        files = {f["path"]: f for f in self.extract("--staged")["files"]}
+        self.assertEqual((files["a.txt"]["status"], files["a.txt"]["hunks"],
+                          files["a.txt"]["total_lines"]), ("unmerged", [], None))
+        self.assertEqual(files["new.txt"]["status"], "added")   # the clean part still parses
+
+    def test_files_without_hunks_have_null_total_lines_next_to_text_changes(self):
+        # Regression: next to a file with hunks they used to report total_lines 0.
+        self.write("img.bin", b"\x00\x01\x02" * 10, binary=True)
+        self.write("run.sh", "echo hi\n")
+        self.commit("more files")
+        self.write("a.txt", TEN.replace("l5\n", "L5\n"))
+        self.write("img.bin", b"\x00\x09\x02" * 10, binary=True)
+        self.git("add", "-A")
+        self.git("update-index", "--chmod=+x", "run.sh")   # a mode-only change
+        files = {f["path"]: f for f in self.extract("--staged")["files"]}
+        self.assertEqual(files["a.txt"]["total_lines"], 10)
+        for path in ("img.bin", "run.sh"):
+            self.assertIsNone(files[path]["total_lines"], path)
+            self.assertEqual(files[path]["hunks"], [], path)
+        self.assertTrue(files["img.bin"]["is_binary"])
+
 
 class ContentEdgeCases(GitRepoCase):
     def test_content_that_looks_like_diff_headers(self):
@@ -286,6 +318,20 @@ class GitInvocation(GitRepoCase):
         self.write("other.txt", TEN.replace("l6\n", "L6\n"))
         self.assertEqual([f["path"] for f in self.extract("--staged")["files"]], ["a.txt"])
         self.assertEqual([f["path"] for f in self.extract()["files"]], ["other.txt"])
+
+    def test_three_dots_shows_only_what_the_branch_changed(self):
+        # What a GitHub pull request shows. With two dots, whatever landed on main
+        # after the fork appears as if the branch had undone it.
+        self.git("checkout", "-q", "-b", "feature")
+        self.write("a.txt", TEN + "extra\n")
+        self.commit("feature")
+        self.git("checkout", "-q", "main")
+        self.write("other.txt", TEN.replace("l1\n", ""))
+        self.commit("main moves on")
+        three = self.extract("main...feature")
+        two = self.extract("main", "feature")
+        self.assertEqual([f["path"] for f in three["files"]], ["a.txt"])
+        self.assertEqual([f["path"] for f in two["files"]], ["a.txt", "other.txt"])
 
     def test_no_changes(self):
         result = self.extract()

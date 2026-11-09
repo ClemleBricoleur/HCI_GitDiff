@@ -1,0 +1,666 @@
+{
+  "schema_version": "1.0",
+  "git_args": [
+    "main...refactor/package-layout"
+  ],
+  "summary": {
+    "files_changed": 8,
+    "hunks": 9,
+    "lines_added": 19,
+    "lines_deleted": 53
+  },
+  "files": [
+    {
+      "path": "config.py",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 9,
+      "lines_added": 0,
+      "lines_deleted": 10,
+      "hunks": [
+        {
+          "id": 0,
+          "type": "deletion",
+          "section": "",
+          "start_line": 1,
+          "end_line": 1,
+          "old_start": 1,
+          "old_end": 3,
+          "new_start": null,
+          "new_end": null,
+          "lines_added": 0,
+          "lines_deleted": 3,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 1,
+              "new_line": null,
+              "text": "# Configuration for the weather tool."
+            },
+            {
+              "type": "deletion",
+              "old_line": 2,
+              "new_line": null,
+              "text": "# Edit the values below."
+            },
+            {
+              "type": "deletion",
+              "old_line": 3,
+              "new_line": null,
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "type": "deletion",
+          "section": "UNITS = \"C\"",
+          "start_line": 4,
+          "end_line": 4,
+          "old_start": 7,
+          "old_end": 11,
+          "new_start": null,
+          "new_end": null,
+          "lines_added": 0,
+          "lines_deleted": 5,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 7,
+              "new_line": null,
+              "text": "# Retry settings (unused)"
+            },
+            {
+              "type": "deletion",
+              "old_line": 8,
+              "new_line": null,
+              "text": "RETRIES = 3"
+            },
+            {
+              "type": "deletion",
+              "old_line": 9,
+              "new_line": null,
+              "text": "TIMEOUT = 10"
+            },
+            {
+              "type": "deletion",
+              "old_line": 10,
+              "new_line": null,
+              "text": "BACKOFF = 2.0"
+            },
+            {
+              "type": "deletion",
+              "old_line": 11,
+              "new_line": null,
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "deletion",
+          "section": "DEBUG = False",
+          "start_line": 9,
+          "end_line": 9,
+          "old_start": 18,
+          "old_end": 19,
+          "new_start": null,
+          "new_end": null,
+          "lines_added": 0,
+          "lines_deleted": 2,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 18,
+              "new_line": null,
+              "text": "VERBOSE = False"
+            },
+            {
+              "type": "deletion",
+              "old_line": 19,
+              "new_line": null,
+              "text": "TRACE = False"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "legacy.py",
+      "old_path": null,
+      "status": "deleted",
+      "is_binary": false,
+      "total_lines": 38,
+      "lines_added": 0,
+      "lines_deleted": 38,
+      "hunks": [
+        {
+          "id": 3,
+          "type": "deletion",
+          "section": "",
+          "start_line": 1,
+          "end_line": 38,
+          "old_start": 1,
+          "old_end": 38,
+          "new_start": null,
+          "new_end": null,
+          "lines_added": 0,
+          "lines_deleted": 38,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 1,
+              "new_line": null,
+              "text": "def old_read(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 2,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new read code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 3,
+              "new_line": null,
+              "text": "    return value"
+            },
+            {
+              "type": "deletion",
+              "old_line": 4,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 5,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 6,
+              "new_line": null,
+              "text": "def old_write(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 7,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new write code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 8,
+              "new_line": null,
+              "text": "    return value"
+            },
+            {
+              "type": "deletion",
+              "old_line": 9,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 10,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 11,
+              "new_line": null,
+              "text": "def old_parse(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 12,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new parse code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 13,
+              "new_line": null,
+              "text": "    return value"
+            },
+            {
+              "type": "deletion",
+              "old_line": 14,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 15,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 16,
+              "new_line": null,
+              "text": "def old_print(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 17,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new print code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 18,
+              "new_line": null,
+              "text": "    return value"
+            },
+            {
+              "type": "deletion",
+              "old_line": 19,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 20,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 21,
+              "new_line": null,
+              "text": "def old_fetch(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 22,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new fetch code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 23,
+              "new_line": null,
+              "text": "    return value"
+            },
+            {
+              "type": "deletion",
+              "old_line": 24,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 25,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 26,
+              "new_line": null,
+              "text": "def old_sort(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 27,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new sort code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 28,
+              "new_line": null,
+              "text": "    return value"
+            },
+            {
+              "type": "deletion",
+              "old_line": 29,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 30,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 31,
+              "new_line": null,
+              "text": "def old_merge(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 32,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new merge code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 33,
+              "new_line": null,
+              "text": "    return value"
+            },
+            {
+              "type": "deletion",
+              "old_line": 34,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 35,
+              "new_line": null,
+              "text": ""
+            },
+            {
+              "type": "deletion",
+              "old_line": 36,
+              "new_line": null,
+              "text": "def old_clean(value):"
+            },
+            {
+              "type": "deletion",
+              "old_line": 37,
+              "new_line": null,
+              "text": "    \"\"\"Replaced by the new clean code.\"\"\""
+            },
+            {
+              "type": "deletion",
+              "old_line": 38,
+              "new_line": null,
+              "text": "    return value"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "logo.png",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": true,
+      "total_lines": null,
+      "lines_added": 0,
+      "lines_deleted": 0,
+      "hunks": []
+    },
+    {
+      "path": "run.sh",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": null,
+      "lines_added": 0,
+      "lines_deleted": 0,
+      "hunks": []
+    },
+    {
+      "path": "tests/test_cli.py",
+      "old_path": null,
+      "status": "added",
+      "is_binary": false,
+      "total_lines": 14,
+      "lines_added": 14,
+      "lines_deleted": 0,
+      "hunks": [
+        {
+          "id": 4,
+          "type": "addition",
+          "section": "",
+          "start_line": 1,
+          "end_line": 14,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 1,
+          "new_end": 14,
+          "lines_added": 14,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 1,
+              "text": "import unittest"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 2,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 3,
+              "text": "from weather.cli import run"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 4,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 5,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 6,
+              "text": "class CliTest(unittest.TestCase):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 7,
+              "text": "    def test_known_city(self):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 8,
+              "text": "        self.assertEqual(run([\"--city=seoul\"]), 0)"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 9,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 10,
+              "text": "    def test_unknown_city(self):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 11,
+              "text": "        self.assertEqual(run([\"--city=atlantis\"]), 2)"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 12,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 13,
+              "text": "    def test_default_city(self):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 14,
+              "text": "        self.assertEqual(run([]), 0)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "weather/__init__.py",
+      "old_path": null,
+      "status": "added",
+      "is_binary": false,
+      "total_lines": 0,
+      "lines_added": 0,
+      "lines_deleted": 0,
+      "hunks": []
+    },
+    {
+      "path": "weather/cli.py",
+      "old_path": "main.py",
+      "status": "renamed",
+      "is_binary": false,
+      "total_lines": 29,
+      "lines_added": 4,
+      "lines_deleted": 4,
+      "hunks": [
+        {
+          "id": 5,
+          "type": "modification",
+          "section": "from config import DEFAULT_CITY, UNITS",
+          "start_line": 6,
+          "end_line": 6,
+          "old_start": 6,
+          "old_end": 6,
+          "new_start": 6,
+          "new_end": 6,
+          "lines_added": 1,
+          "lines_deleted": 1,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 6,
+              "new_line": null,
+              "text": "from utils import format_temperature, load_cities, parse_args"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 6,
+              "text": "from weather.helpers import format_temperature, load_cities, parse_args"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "modification",
+          "section": "def show(city, temperature):",
+          "start_line": 10,
+          "end_line": 10,
+          "old_start": 10,
+          "old_end": 10,
+          "new_start": 10,
+          "new_end": 10,
+          "lines_added": 1,
+          "lines_deleted": 1,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 10,
+              "new_line": null,
+              "text": "    print(f\"{city}: {format_temperature(temperature, UNITS)}\")"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 10,
+              "text": "    print(f\"{city.title()}: {format_temperature(temperature, UNITS)}\")"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "type": "modification",
+          "section": "def run(argv):",
+          "start_line": 24,
+          "end_line": 25,
+          "old_start": 24,
+          "old_end": 25,
+          "new_start": 24,
+          "new_end": 25,
+          "lines_added": 2,
+          "lines_deleted": 2,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 24,
+              "new_line": null,
+              "text": "def main():"
+            },
+            {
+              "type": "deletion",
+              "old_line": 25,
+              "new_line": null,
+              "text": "    sys.exit(run(sys.argv[1:]))"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 24,
+              "text": "def main(argv=None):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 25,
+              "text": "    sys.exit(run(sys.argv[1:] if argv is None else argv))"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "weather/helpers.py",
+      "old_path": "utils.py",
+      "status": "renamed",
+      "is_binary": false,
+      "total_lines": 23,
+      "lines_added": 1,
+      "lines_deleted": 1,
+      "hunks": [
+        {
+          "id": 8,
+          "type": "modification",
+          "section": "def load_cities():",
+          "start_line": 15,
+          "end_line": 15,
+          "old_start": 15,
+          "old_end": 15,
+          "new_start": 15,
+          "new_end": 15,
+          "lines_added": 1,
+          "lines_deleted": 1,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 15,
+              "new_line": null,
+              "text": "    return {\"seoul\": 21.5, \"ansan\": 20.9, \"mexico city\": 18.2}"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 15,
+              "text": "    return {\"seoul\": 21.5, \"ansan\": 20.9, \"mexico city\": 18.2, \"busan\": 22.4}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
