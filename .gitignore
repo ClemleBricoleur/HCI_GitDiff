@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
+bin/
+obj/
 demo_repos/
