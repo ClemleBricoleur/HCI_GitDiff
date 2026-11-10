@@ -108,6 +108,7 @@ arguments.
 | `--scan` | Lists USB Dot Pads (3 s) and Bluetooth Dot Pads (10 s), then exits |
 | `--test --usb` (or `--ble`) | Shows a test pattern instead of the diff and logs keys |
 | `-b` (with any of the above) | Draws the hunk list in braille. Without it the list uses Latin digits, so sighted teammates can check the screen |
+| `branches.json --graph` | Shows the branch graph instead of the hunks (see below); `--usb` / `--ble` work the same |
 
 The console always prints what is on the pins (the 30×10-cell graphic area and the
 20-cell text line, drawn as Unicode braille, with the same text in plain characters
@@ -154,6 +155,31 @@ file's earlier hunks.
 These keys and this layout follow the behavior spec (Oct 14, 2026). They live in
 `HunkBrowser/Browser.cs` (state, keys, layout), `DotPad.cs` (braille and digit font)
 and `Program.cs` (key mapping, console).
+
+### Branch graph (`--graph`)
+
+```powershell
+python extraction_json.py --branches -o branches.json            # or use examples\*\branches.json
+cd HunkBrowser
+dotnet run -- ..\examples\04_parallel_branches\branches.json --graph
+```
+
+- **Graphic area**: the same picture as `branch_pins.py` / `pins.json` (identical on
+  all five examples). One column per lane, a 3×3 square per commit, a plus sign for
+  merges, a dotted line where plain commits were folded, and an arrow in the top or
+  bottom right corner when another page exists. 7 commits per page. The cursor is a
+  2×3 block at the right edge (pin columns 54–55) on the row of the selected commit.
+- **Text line**: the branch and tag names of the selected commit (`*` = checked out),
+  or its id and subject when it has none.
+
+| Dot Pad | Keyboard | Action |
+|---|---|---|
+| Prev / Next | ← / → | previous / next page |
+| F1 / F2 | `1` / `2` | cursor down / up, wraps within the page |
+| F3 | `3` | jump to the checked-out commit (HEAD) |
+| F4 | `4` | speak the commit: position, branches and tags (with ahead/behind the base branch), subject, merge or fork, folded commits |
+
+The graph view lives in `HunkBrowser/Graph.cs`.
 
 ## Testing without a Dot Pad
 
