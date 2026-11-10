@@ -34,6 +34,7 @@ HunkBrowser reads `diff.json` directly (Windows, from the `HunkBrowser` folder):
 ```powershell
 dotnet run -- ..\examples\01_simple_feature\diff.json            # console simulator
 dotnet run -- ..\examples\01_simple_feature\diff.json --usb      # real Dot Pad
+dotnet run -- ..\examples\04_parallel_branches\branches.json --graph --usb   # branch graph
 ```
 
 Look at the branch map as braille in a terminal (any OS, Python only):
@@ -89,8 +90,9 @@ static bool[,] ToPins(PinsPage page)
 - **Verified** (`python -m unittest`): the JSON is valid and consistent, every hunk lies
   inside its file (HunkBrowser's map arithmetic cannot go out of range), the five
   examples can be rebuilt, and the bundle equals the separate files.
-- **Not verified**: nothing here has been loaded by HunkBrowser (there is no .NET on the
-  machine that generated it) or shown on a Dot Pad. The branch-map drawing rules
+- **Loaded by HunkBrowser**: every `diff.json`, and every `branches.json` with `--graph`.
+  The graph pins it draws are identical to `pins.json` on all five examples.
+- **Not verified**: the graph view has not been shown on a Dot Pad yet. The branch-map drawing rules
   (square, plus sign for merges, dotted line for folded commits, 7 nodes per page) are a
   proposal; whether they can be told apart by touch has to be tried on the device.
 - The graph is a **branch map**, not a diff view. It does not replace the minimap of the

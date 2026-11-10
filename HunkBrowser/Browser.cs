@@ -7,7 +7,18 @@ record Header(string Path, string Section, int A, int B, int C, int D);
 
 enum Key { F1, F2, F3, F4, Prev, Next, Quit }
 
-sealed class Browser
+interface IView
+{
+    int Count { get; }
+    string Line { get; }
+    string Speech { get; }
+    string Status { get; }
+    bool Press(Key k);
+    bool[,] Pins(bool braille);
+    string Note(int cellRow);
+}
+
+sealed class Browser : IView
 {
     readonly List<Header> hunks = [];
     int top, side, row;
@@ -83,7 +94,7 @@ sealed class Browser
 
     public string Status => $"hunks {top + 1}-{top + Filled(0) + Filled(1)} of {Count} | cursor on hunk {Index + 1} ({Cur.Path})";
 
-    public string Listing(int r) => $"{Entry(0, r),-13}  {Entry(1, r)}";
+    public string Note(int cellRow) => cellRow % 2 == 1 ? "" : $"{Entry(0, cellRow / 2),-13}  {Entry(1, cellRow / 2)}";
 
     public bool[,] Pins(bool braille)
     {

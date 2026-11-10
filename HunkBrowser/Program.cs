@@ -5,7 +5,7 @@ Console.OutputEncoding = Encoding.UTF8;
 string json = Path.GetFullPath(args.FirstOrDefault(a => a.EndsWith(".json")) ?? Path.Combine(AppContext.BaseDirectory, "sample_diff.json"));
 Environment.CurrentDirectory = AppContext.BaseDirectory;
 string? usb = Option("--usb"), ble = Option("--ble");
-bool test = args.Contains("--test"), braille = args.Contains("-b");
+bool test = args.Contains("--test"), braille = args.Contains("-b"), graph = args.Contains("--graph");
 
 if (args.Contains("--scan"))
 {
@@ -16,10 +16,10 @@ if (args.Contains("--scan"))
     return 0;
 }
 
-var browser = new Browser(json);
-if (browser.Count == 0 && !test)
+IView view = graph ? new Graph(json) : new Browser(json);
+if (view.Count == 0 && !test)
 {
-    Console.WriteLine($"No hunks in {json}");
+    Console.WriteLine($"No {(graph ? "commits" : "hunks")} in {json}");
     return 1;
 }
 
@@ -75,8 +75,8 @@ void Handle(Key k)
     if (k != Key.F4) voice?.Speak("", 3);
     if (k == Key.Quit) running = false;
     else if (test) return;
-    else if (k == Key.F4) Speak(browser.Speech);
-    else if (browser.Press(k)) Draw();
+    else if (k == Key.F4) Speak(view.Speech);
+    else if (view.Press(k)) Draw();
     else
     {
         Console.WriteLine("[edge]");
@@ -92,10 +92,10 @@ void Speak(string s)
 
 void Draw()
 {
-    var pins = test ? TestPins() : browser.Pins(braille);
-    string line = test ? "HunkBrowser test" : browser.Line;
+    var pins = test ? TestPins() : view.Pins(braille);
+    string line = test ? "HunkBrowser test" : view.Line;
     var text = DotPadDevice.TextCells(line);
-    var sb = new StringBuilder($"--- {(test ? "test pattern" : browser.Status)}\n");
+    var sb = new StringBuilder($"--- {(test ? "test pattern" : view.Status)}\n");
     for (int cy = 0; cy < 10; cy++)
     {
         sb.Append('|');
@@ -107,7 +107,7 @@ void Draw()
                     if (pins[cy * 4 + r, cx * 2 + c]) dots |= 1 << (r < 3 ? r + 3 * c : 6 + c);
             sb.Append((char)(0x2800 + dots));
         }
-        sb.Append('|').Append(test || cy % 2 == 1 ? "" : "  " + browser.Listing(cy / 2)).Append('\n');
+        sb.Append('|').Append(test ? "" : "  " + view.Note(cy)).Append('\n');
     }
     sb.Append('|').Append(string.Concat(text.Select(b => (char)(0x2800 + b)))).Append("|  ").Append(line);
     Console.WriteLine(sb);
