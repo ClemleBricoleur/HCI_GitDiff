@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "git_args": [
+    "main...feature/search"
+  ],
+  "summary": {
+    "files_changed": 3,
+    "hunks": 3,
+    "lines_added": 11,
+    "lines_deleted": 1
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 7,
+      "lines_added": 4,
+      "lines_deleted": 0,
+      "hunks": [
+        {
+          "id": 0,
+          "type": "addition",
+          "section": "Prints the temperature of a city.",
+          "start_line": 4,
+          "end_line": 7,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 4,
+          "new_end": 7,
+          "lines_added": 4,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 4,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 5,
+              "text": "## Search"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 6,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 7,
+              "text": "Run `weather --search PREFIX`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "weather/app.py",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 43,
+      "lines_added": 6,
+      "lines_deleted": 0,
+      "hunks": [
+        {
+          "id": 1,
+          "type": "addition",
+          "section": "def load_city(name):",
+          "start_line": 21,
+          "end_line": 26,
+          "old_start": null,
+          "old_end": null,
+          "new_start": 21,
+          "new_end": 26,
+          "lines_added": 6,
+          "lines_deleted": 0,
+          "lines": [
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 21,
+              "text": "def search_cities(prefix):"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 22,
+              "text": "    \"\"\"Names of the known cities that start with ``prefix``.\"\"\""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 23,
+              "text": "    prefix = prefix.strip().lower()"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 24,
+              "text": "    return sorted(name for name in CITIES if name.startswith(prefix))"
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 25,
+              "text": ""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 26,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "weather/format.py",
+      "old_path": null,
+      "status": "modified",
+      "is_binary": false,
+      "total_lines": 13,
+      "lines_added": 1,
+      "lines_deleted": 1,
+      "hunks": [
+        {
+          "id": 2,
+          "type": "modification",
+          "section": "def format_report(city, temperature):",
+          "start_line": 5,
+          "end_line": 5,
+          "old_start": 5,
+          "old_end": 5,
+          "new_start": 5,
+          "new_end": 5,
+          "lines_added": 1,
+          "lines_deleted": 1,
+          "lines": [
+            {
+              "type": "deletion",
+              "old_line": 5,
+              "new_line": null,
+              "text": "    return f\"{city}: {temperature} C\""
+            },
+            {
+              "type": "addition",
+              "old_line": null,
+              "new_line": 5,
+              "text": "    return f\"{city.title()}: {temperature:.1f} C\""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

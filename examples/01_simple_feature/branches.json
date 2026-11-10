@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "kind": "branch_graph",
+  "base": "main",
+  "head": "feature/search",
+  "detached": false,
+  "collapsed": true,
+  "truncated": false,
+  "summary": {
+    "branches": 2,
+    "tags": 0,
+    "commits_scanned": 6,
+    "nodes": 3,
+    "lanes": 2
+  },
+  "nodes": [
+    {
+      "row": 0,
+      "lane": 1,
+      "id": "39345d4",
+      "full_id": "39345d4b5406bf821fe3776895ea3f0c17ac10b2",
+      "roles": [
+        "tip"
+      ],
+      "refs": [
+        {
+          "name": "feature/search",
+          "type": "branch",
+          "is_head": true
+        }
+      ],
+      "is_head": true,
+      "parent_count": 1,
+      "subject": "Document the search",
+      "author": "Demo Dev",
+      "date": "2026-10-05T15:00:00+09:00"
+    },
+    {
+      "row": 1,
+      "lane": 0,
+      "id": "a3d9eb9",
+      "full_id": "a3d9eb9b8d682628a2c91e3f9c96881d1e67def5",
+      "roles": [],
+      "refs": [
+        {
+          "name": "main",
+          "type": "branch",
+          "is_head": false
+        }
+      ],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Add a number helper",
+      "author": "Demo Dev",
+      "date": "2026-10-05T12:00:00+09:00"
+    },
+    {
+      "row": 2,
+      "lane": 0,
+      "id": "822c0bf",
+      "full_id": "822c0bf90f0f0112df9622fa51956ca87f8ba34f",
+      "roles": [
+        "root"
+      ],
+      "refs": [],
+      "is_head": false,
+      "parent_count": 0,
+      "subject": "Add the command line entry point",
+      "author": "Demo Dev",
+      "date": "2026-10-05T10:00:00+09:00"
+    }
+  ],
+  "edges": [
+    {
+      "from_row": 0,
+      "to_row": 1,
+      "lane": 1,
+      "type": "first_parent",
+      "hidden_commits": 2
+    },
+    {
+      "from_row": 1,
+      "to_row": 2,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 1
+    }
+  ],
+  "branches": [
+    {
+      "name": "main",
+      "tip": "a3d9eb9",
+      "row": 1,
+      "lane": 0,
+      "is_base": true,
+      "is_head": false,
+      "ahead": 0,
+      "behind": 0,
+      "merged_into_base": null,
+      "fork_point": null
+    },
+    {
+      "name": "feature/search",
+      "tip": "39345d4",
+      "row": 0,
+      "lane": 1,
+      "is_base": false,
+      "is_head": true,
+      "ahead": 3,
+      "behind": 0,
+      "merged_into_base": false,
+      "fork_point": "a3d9eb9"
+    }
+  ]
+}

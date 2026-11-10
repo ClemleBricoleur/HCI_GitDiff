@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0",
+  "kind": "branch_graph",
+  "base": "main",
+  "head": "feature/payments",
+  "detached": false,
+  "collapsed": true,
+  "truncated": false,
+  "summary": {
+    "branches": 5,
+    "tags": 1,
+    "commits_scanned": 12,
+    "nodes": 8,
+    "lanes": 3
+  },
+  "nodes": [
+    {
+      "row": 0,
+      "lane": 0,
+      "id": "27e353a",
+      "full_id": "27e353ac94a8feeea4d47a93ba109fbc1438d4b9",
+      "roles": [
+        "tip"
+      ],
+      "refs": [
+        {
+          "name": "main",
+          "type": "branch",
+          "is_head": false
+        }
+      ],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Start 1.1 development",
+      "author": "Demo Dev",
+      "date": "2026-10-26T22:00:00+09:00"
+    },
+    {
+      "row": 1,
+      "lane": 0,
+      "id": "ac3f409",
+      "full_id": "ac3f4097ccc6e5ad6cea7d3f3c883816563ea299",
+      "roles": [
+        "merge"
+      ],
+      "refs": [
+        {
+          "name": "release/1.0",
+          "type": "branch",
+          "is_head": false
+        },
+        {
+          "name": "v1.0",
+          "type": "tag",
+          "is_head": false
+        }
+      ],
+      "is_head": false,
+      "parent_count": 2,
+      "subject": "Merge hotfix/typo",
+      "author": "Demo Dev",
+      "date": "2026-10-26T20:00:00+09:00"
+    },
+    {
+      "row": 2,
+      "lane": 1,
+      "id": "bc8e79e",
+      "full_id": "bc8e79e7f90fac869992d9bd0b96f68c042dfb15",
+      "roles": [],
+      "refs": [
+        {
+          "name": "hotfix/typo",
+          "type": "branch",
+          "is_head": false
+        }
+      ],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Fix a typo in a product name",
+      "author": "Demo Dev",
+      "date": "2026-10-26T19:00:00+09:00"
+    },
+    {
+      "row": 3,
+      "lane": 0,
+      "id": "c96104b",
+      "full_id": "c96104bbf20dd637c9857a132cfb543c2d115db5",
+      "roles": [
+        "fork",
+        "merge"
+      ],
+      "refs": [],
+      "is_head": false,
+      "parent_count": 2,
+      "subject": "Merge feature/login",
+      "author": "Demo Dev",
+      "date": "2026-10-26T18:00:00+09:00"
+    },
+    {
+      "row": 4,
+      "lane": 1,
+      "id": "8c828f5",
+      "full_id": "8c828f59295cfd08d93739193714c8776506e1b6",
+      "roles": [],
+      "refs": [
+        {
+          "name": "feature/login",
+          "type": "branch",
+          "is_head": false
+        }
+      ],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Add the login route",
+      "author": "Demo Dev",
+      "date": "2026-10-26T14:00:00+09:00"
+    },
+    {
+      "row": 5,
+      "lane": 2,
+      "id": "3fc3c00",
+      "full_id": "3fc3c00dadb155e6b97c6ab51e9ac90bc517bab4",
+      "roles": [
+        "tip"
+      ],
+      "refs": [
+        {
+          "name": "feature/payments",
+          "type": "branch",
+          "is_head": true
+        }
+      ],
+      "is_head": true,
+      "parent_count": 1,
+      "subject": "Handle declined cards",
+      "author": "Demo Dev",
+      "date": "2026-10-26T16:00:00+09:00"
+    },
+    {
+      "row": 6,
+      "lane": 0,
+      "id": "1abddcc",
+      "full_id": "1abddccef701351046936b20388185849c4a0214",
+      "roles": [
+        "fork"
+      ],
+      "refs": [],
+      "is_head": false,
+      "parent_count": 1,
+      "subject": "Add product lookup",
+      "author": "Demo Dev",
+      "date": "2026-10-26T11:00:00+09:00"
+    },
+    {
+      "row": 7,
+      "lane": 0,
+      "id": "fdb6b10",
+      "full_id": "fdb6b1078da86ed73a23bed92da73d26e1919a0d",
+      "roles": [
+        "root"
+      ],
+      "refs": [],
+      "is_head": false,
+      "parent_count": 0,
+      "subject": "Start the shop API",
+      "author": "Demo Dev",
+      "date": "2026-10-26T10:00:00+09:00"
+    }
+  ],
+  "edges": [
+    {
+      "from_row": 0,
+      "to_row": 1,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 0
+    },
+    {
+      "from_row": 1,
+      "to_row": 3,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 0
+    },
+    {
+      "from_row": 1,
+      "to_row": 2,
+      "lane": 1,
+      "type": "merge",
+      "hidden_commits": 0
+    },
+    {
+      "from_row": 2,
+      "to_row": 3,
+      "lane": 1,
+      "type": "first_parent",
+      "hidden_commits": 0
+    },
+    {
+      "from_row": 3,
+      "to_row": 6,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 1
+    },
+    {
+      "from_row": 3,
+      "to_row": 4,
+      "lane": 1,
+      "type": "merge",
+      "hidden_commits": 0
+    },
+    {
+      "from_row": 4,
+      "to_row": 6,
+      "lane": 1,
+      "type": "first_parent",
+      "hidden_commits": 1
+    },
+    {
+      "from_row": 5,
+      "to_row": 6,
+      "lane": 2,
+      "type": "first_parent",
+      "hidden_commits": 2
+    },
+    {
+      "from_row": 6,
+      "to_row": 7,
+      "lane": 0,
+      "type": "first_parent",
+      "hidden_commits": 0
+    }
+  ],
+  "branches": [
+    {
+      "name": "main",
+      "tip": "27e353a",
+      "row": 0,
+      "lane": 0,
+      "is_base": true,
+      "is_head": false,
+      "ahead": 0,
+      "behind": 0,
+      "merged_into_base": null,
+      "fork_point": null
+    },
+    {
+      "name": "feature/payments",
+      "tip": "3fc3c00",
+      "row": 5,
+      "lane": 2,
+      "is_base": false,
+      "is_head": true,
+      "ahead": 3,
+      "behind": 7,
+      "merged_into_base": false,
+      "fork_point": "1abddcc"
+    },
+    {
+      "name": "feature/login",
+      "tip": "8c828f5",
+      "row": 4,
+      "lane": 1,
+      "is_base": false,
+      "is_head": false,
+      "ahead": 0,
+      "behind": 5,
+      "merged_into_base": true,
+      "fork_point": "8c828f5"
+    },
+    {
+      "name": "hotfix/typo",
+      "tip": "bc8e79e",
+      "row": 2,
+      "lane": 1,
+      "is_base": false,
+      "is_head": false,
+      "ahead": 0,
+      "behind": 2,
+      "merged_into_base": true,
+      "fork_point": "bc8e79e"
+    },
+    {
+      "name": "release/1.0",
+      "tip": "ac3f409",
+      "row": 1,
+      "lane": 0,
+      "is_base": false,
+      "is_head": false,
+      "ahead": 0,
+      "behind": 1,
+      "merged_into_base": true,
+      "fork_point": "ac3f409"
+    }
+  ]
+}
