@@ -107,39 +107,53 @@ arguments.
 | `diff.json --ble 1A2B` | Connects to the Bluetooth device whose name contains `1A2B` |
 | `--scan` | Lists USB Dot Pads (3 s) and Bluetooth Dot Pads (10 s), then exits |
 | `--test --usb` (or `--ble`) | Shows a test pattern instead of the diff and logs keys |
+| `-b` (with any of the above) | Draws the hunk list in braille. Without it the list uses Latin digits, so sighted teammates can check the screen |
 
 The console always prints what is on the pins (the 30×10-cell graphic area and the
-20-cell text line, drawn as Unicode braille), every key and every SDK message. It
-does this even when a Dot Pad is connected.
+20-cell text line, drawn as Unicode braille, with the same text in plain characters
+next to each row), every key and every SDK message. It does this even when a Dot Pad
+is connected.
 
 ### Keys
 
 | Dot Pad | Keyboard | Action |
 |---|---|---|
-| Prev (left panning key) | ← | previous hunk |
-| Next (right panning key) | → | next hunk |
-| F1 | `1` | previous row (the first row is the hunk header) |
-| F2 | `2` | next row |
-| F3 | `3` | switch between the old side (removed lines) and the new side (added lines) |
-| F4 | `4` | speak the current row on the PC (Windows voice); the pins don't change |
+| Prev (left panning key) | ← | scroll up 5 hunks |
+| Next (right panning key) | → | scroll down 5 hunks |
+| F1 | `1` | cursor down, wraps to the top of the same half |
+| F2 | `2` | cursor up, wraps to the bottom of the same half |
+| F3 | `3` | cursor to the same row in the other half (last filled row if that one is empty) |
+| F4 | `4` | speak the hunk under the cursor on the PC (Windows voice); press again to repeat. The pins don't change |
 | | `Q` / `Esc` | quit |
 
-At the end of a list the Dot Pad vibrates; the simulator beeps instead. In the
-VS Code terminal, use the number keys: F1 opens the command palette there.
+Any key other than F4 stops the speech first. When Prev/Next cannot scroll, or F3
+has no other half, the Dot Pad vibrates; the simulator beeps instead. In the VS Code
+terminal, use the number keys: F1 opens the command palette there.
 
 ### What the pins show
 
-- **Graphic area**: a map of the current file, line 1 at the top and the last line
-  at the bottom. Removed lines are on the left half, added lines on the right half.
-  The current hunk is solid and the file's other hunks are dotted. One pin on the
-  far left (old side) or far right (new side) marks the current row.
-- **Text line**: the header row shows `3/7 main.py` (hunk number, file). A code row
-  shows `+16 if item < 0:` (side, line number, code). The text is 8-dot computer
-  braille (NABCC): one cell per character and capitals get dot 7, so code keeps its
-  exact spelling. It is cut at 20 cells; F4 reads the whole line aloud.
+- **Graphic area**: the hunk headers of the whole diff, numbered across all files, in
+  two halves of 15 cells with 5 hunks each (10 on screen). Each hunk gets a band of 8
+  pin rows. In a band, cell 1 is the cursor (pins up when the cursor is there), cells
+  2–14 hold the short header and cell 15 is a gap. The short header is git's header
+  without the `@@` marks, `-10,6 +12,8`. A count of 1 is left out, as git does (`-2 +2`).
+  - With `-b`: 8-dot computer braille (NABCC), one cell per character, on cell rows
+    1, 3, 5, 7 and 9. The even rows stay empty. 13 characters fit.
+  - Without `-b`: Latin digits 3 pins wide and 6 tall, with one empty pin row above
+    and below. Only 6 characters fit in cells 2–14 (`-10,6 `), so headers are cut
+    much earlier than in braille.
+- **Text line**: the full header of the hunk under the cursor (`@@ -10,6 +12,8 @@`),
+  in braille in both modes. If it is longer than 20 cells, the `@@` marks are dropped.
+- **Speech (F4)**: "Hunk 7 of 23. File src slash app dot cs. Old lines 1 to 2, new
+  lines 1 to 4. 2 lines added. In function void Init()."
 
-These keys and this layout are a first version without the spec. They live in
-`HunkBrowser/Browser.cs` (layout) and `Program.cs` (keys).
+The headers match `git diff -U0` exactly. For a pure addition the JSON stores
+`old_start: null`, so the app recovers git's old line (`-14,0 +16,2`) from the
+file's earlier hunks.
+
+These keys and this layout follow the behavior spec (Oct 14, 2026). They live in
+`HunkBrowser/Browser.cs` (state, keys, layout), `DotPad.cs` (braille and digit font)
+and `Program.cs` (key mapping, console).
 
 ## Testing without a Dot Pad
 

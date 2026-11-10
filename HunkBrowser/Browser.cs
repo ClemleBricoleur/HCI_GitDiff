@@ -1,90 +1,101 @@
 using System.Text.Json;
 
-record Line(string Type, int? OldLine, int? NewLine, string Text);
-record Hunk(int Id, string Type, string Section, int StartLine, int EndLine, int LinesAdded, int LinesDeleted, List<Line>? Lines);
-record FileDiff(string Path, int? TotalLines, List<Hunk> Hunks);
+record Hunk(string Section, int? OldStart, int? NewStart, int LinesAdded, int LinesDeleted);
+record FileDiff(string Path, List<Hunk> Hunks);
 record Diff(List<FileDiff> Files);
+record Header(string Path, string Section, int A, int B, int C, int D);
 
 enum Key { F1, F2, F3, F4, Prev, Next, Quit }
 
 sealed class Browser
 {
-    const int W = 60, H = 40;
-    readonly List<(FileDiff File, Hunk Hunk)> hunks;
-    int hunk, row;
-    bool old;
+    readonly List<Header> hunks = [];
+    int top, side, row;
 
     public Browser(string jsonPath)
     {
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
-        var diff = JsonSerializer.Deserialize<Diff>(File.ReadAllText(jsonPath), options)!;
-        hunks = [.. diff.Files.SelectMany(f => f.Hunks.Select(h => (f, h)))];
-        if (hunks.Count > 0) Enter(0);
+        foreach (var f in JsonSerializer.Deserialize<Diff>(File.ReadAllText(jsonPath), options)!.Files)
+        {
+            int delta = 0;
+            foreach (var h in f.Hunks)
+            {
+                hunks.Add(new(f.Path, h.Section, h.OldStart ?? h.NewStart!.Value - 1 - delta, h.LinesDeleted,
+                    h.NewStart ?? h.OldStart!.Value - 1 + delta, h.LinesAdded));
+                delta += h.LinesAdded - h.LinesDeleted;
+            }
+        }
     }
 
     public int Count => hunks.Count;
-    FileDiff CurFile => hunks[hunk].File;
-    Hunk Cur => hunks[hunk].Hunk;
-    List<Line> Side(bool deleted) => [.. (Cur.Lines ?? []).Where(l => (l.Type == "deletion") == deleted)];
-    List<Line> Rows => Side(old);
+    int Index => top + 5 * side + row;
+    Header Cur => hunks[Index];
+    int Filled(int s) => Math.Clamp(hunks.Count - top - 5 * s, 0, 5);
+    string Entry(int s, int r) => r < Filled(s) ? Short(hunks[top + 5 * s + r]) : "";
 
-    void Enter(int i)
+    static string Range(int start, int n) => n == 1 ? $"{start}" : $"{start},{n}";
+    static string Short(Header h) => $"-{Range(h.A, h.B)} +{Range(h.C, h.D)}";
+    static string Said(string name, int start, int n) => n switch
     {
-        hunk = i;
-        old = Side(false).Count == 0;
-        row = -1;
-    }
+        0 => $"{name} side empty",
+        1 => $"{name} line {start}",
+        _ => $"{name} lines {start} to {start + n - 1}",
+    };
 
     public bool Press(Key k)
     {
+        int n = Filled(side);
         switch (k)
         {
             case Key.Prev or Key.Next:
-                int i = hunk + (k == Key.Next ? 1 : -1);
-                if (i < 0 || i >= hunks.Count) return false;
-                Enter(i);
+                if (k == Key.Prev ? top == 0 : top + 10 >= hunks.Count) return false;
+                top += k == Key.Next ? 5 : -5;
+                row = Math.Min(row, Filled(side) - 1);
                 return true;
-            case Key.F1 or Key.F2:
-                int r = row + (k == Key.F2 ? 1 : -1);
-                if (r < -1 || r >= Rows.Count) return false;
-                row = r;
+            case Key.F1:
+                row = (row + 1) % n;
+                return true;
+            case Key.F2:
+                row = (row + n - 1) % n;
                 return true;
             case Key.F3:
-                if (Side(!old).Count == 0) return false;
-                old = !old;
-                row = Math.Min(row, Rows.Count - 1);
+                if (Filled(1 - side) == 0) return false;
+                side = 1 - side;
+                row = Math.Min(row, Filled(side) - 1);
                 return true;
         }
         return true;
     }
 
-    string Number(Line l) => $"{l.OldLine ?? l.NewLine}";
+    public string Line => Short(Cur) is var s && s.Length <= 14 ? $"@@ {s} @@" : s;
 
-    public string Text => row < 0
-        ? $"{hunk + 1}/{hunks.Count} {Path.GetFileName(CurFile.Path)}"
-        : $"{(old ? '-' : '+')}{Number(Rows[row])} {Rows[row].Text.Trim().Replace('\t', ' ')}";
-
-    public string Speech => row < 0
-        ? $"{CurFile.Path}, hunk {hunk + 1} of {hunks.Count}, {Cur.Type}{(Cur.Section == "" ? "" : " in " + Cur.Section)}, " +
-          $"{Cur.LinesDeleted} removed, {Cur.LinesAdded} added"
-        : $"{(old ? "Removed" : "Added")} line {Number(Rows[row])}: {Rows[row].Text.Trim()}";
-
-    public string Status => $"hunk {hunk + 1}/{hunks.Count} {CurFile.Path} ({Cur.Type}) | {(old ? "old" : "new")} side | " +
-        (row < 0 ? "header" : $"row {row + 1}/{Rows.Count}");
-
-    public bool[,] Pins()
+    public string Speech
     {
-        var p = new bool[H, W];
-        int total = Math.Max(CurFile.TotalLines ?? 1, 1);
-        foreach (var h in CurFile.Hunks)
+        get
         {
-            int y0 = (h.StartLine - 1) * H / total, y1 = Math.Max(y0, (h.EndLine * H + total - 1) / total - 1);
-            bool cur = h.Id == Cur.Id;
-            for (int y = y0; y <= y1; y++)
-                for (int x = 2; x < W - 2; x++)
-                    if ((x < 29 ? h.LinesDeleted > 0 : x > 30 && h.LinesAdded > 0) && (cur || (x + y) % 2 == 0)) p[y, x] = true;
-            if (cur && row >= 0) p[y0 + row * (y1 - y0 + 1) / Rows.Count, old ? 0 : W - 1] = true;
+            int net = Cur.D - Cur.B;
+            return $"Hunk {Index + 1} of {Count}. File {Cur.Path.Replace("/", " slash ").Replace(".", " dot ")}. " +
+                $"{Said("Old", Cur.A, Cur.B)}, {Said("new", Cur.C, Cur.D)}. " +
+                (net == 0 ? "No net change." : $"{Math.Abs(net)} line{(Math.Abs(net) == 1 ? "" : "s")} {(net > 0 ? "added" : "removed")}.") +
+                (Cur.Section == "" ? "" : $" In function {Cur.Section}.");
         }
+    }
+
+    public string Status => $"hunks {top + 1}-{top + Filled(0) + Filled(1)} of {Count} | cursor on hunk {Index + 1} ({Cur.Path})";
+
+    public string Listing(int r) => $"{Entry(0, r),-13}  {Entry(1, r)}";
+
+    public bool[,] Pins(bool braille)
+    {
+        var p = new bool[40, 60];
+        for (int s = 0; s < 2; s++)
+            for (int r = 0; r < Filled(s); r++)
+            {
+                int x = 30 * s, y = 8 * r + (braille ? 0 : 1);
+                if (s == side && r == row)
+                    for (int dy = 0; dy < (braille ? 4 : 6); dy++) p[y + dy, x] = p[y + dy, x + 1] = true;
+                DotPadDevice.Write(p, Short(hunks[top + 5 * s + r]), x + 2, y, 26, braille);
+            }
         return p;
     }
 }

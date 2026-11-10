@@ -134,15 +134,30 @@ sealed class DotPadDevice
         return data;
     }
 
-    public static byte[] TextCells(string s)
+    public static byte Cell(char c)
     {
-        var cells = new byte[20];
-        for (int i = 0; i < Math.Min(s.Length, 20); i++)
+        int dots = BrailleAscii.IndexOf(c is >= '`' and <= '~' ? (char)(c - 32) : c);
+        return (byte)(dots < 0 ? BrailleAscii.IndexOf('?') : dots | (c is >= '@' and <= '_' ? 0x40 : 0));
+    }
+
+    public static byte[] TextCells(string s) => [.. s.PadRight(20)[..20].Select(Cell)];
+
+    // 3x6 glyphs, one octal digit per pin row, 4 = left pin
+    const string FontChars = "0123456789-+, ";
+    static readonly string[] Font = ["755557", "262227", "711747", "713117", "555711", "747117", "747557", "711222",
+        "757557", "755717", "000700", "002720", "000024", "000000"];
+
+    public static void Write(bool[,] pins, string s, int x, int y, int width, bool braille)
+    {
+        for (int k = 0; k < Math.Min(s.Length, braille ? width / 2 : (width + 1) / 4); k++)
         {
-            char c = s[i] is >= '`' and <= '~' ? (char)(s[i] - 32) : s[i];
-            int dots = BrailleAscii.IndexOf(c);
-            cells[i] = (byte)(dots < 0 ? BrailleAscii.IndexOf('?') : dots | (s[i] is >= '@' and <= '_' ? 0x40 : 0));
+            int g = FontChars.IndexOf(s[k]);
+            if (braille)
+                for (int b = 0; b < 8; b++)
+                    pins[y + (b < 6 ? b % 3 : 3), x + 2 * k + (b < 6 ? b / 3 : b - 6)] = ((Cell(s[k]) >> b) & 1) == 1;
+            else if (g >= 0)
+                for (int b = 0; b < 18; b++)
+                    pins[y + b / 3, x + 4 * k + b % 3] = (((Font[g][b / 3] - '0') >> (2 - b % 3)) & 1) == 1;
         }
-        return cells;
     }
 }

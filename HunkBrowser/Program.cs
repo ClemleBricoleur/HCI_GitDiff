@@ -5,7 +5,7 @@ Console.OutputEncoding = Encoding.UTF8;
 string json = Path.GetFullPath(args.FirstOrDefault(a => a.EndsWith(".json")) ?? Path.Combine(AppContext.BaseDirectory, "sample_diff.json"));
 Environment.CurrentDirectory = AppContext.BaseDirectory;
 string? usb = Option("--usb"), ble = Option("--ble");
-bool test = args.Contains("--test");
+bool test = args.Contains("--test"), braille = args.Contains("-b");
 
 if (args.Contains("--scan"))
 {
@@ -66,12 +66,13 @@ string? Option(string name)
 {
     int i = Array.IndexOf(args, name);
     if (i < 0) return null;
-    return i + 1 < args.Length && !args[i + 1].StartsWith("--") && !args[i + 1].EndsWith(".json") ? args[i + 1] : "";
+    return i + 1 < args.Length && !args[i + 1].StartsWith('-') && !args[i + 1].EndsWith(".json") ? args[i + 1] : "";
 }
 
 void Handle(Key k)
 {
     Console.WriteLine($"key {k}");
+    if (k != Key.F4) voice?.Speak("", 3);
     if (k == Key.Quit) running = false;
     else if (test) return;
     else if (k == Key.F4) Speak(browser.Speech);
@@ -91,8 +92,9 @@ void Speak(string s)
 
 void Draw()
 {
-    var pins = test ? TestPins() : browser.Pins();
-    var text = DotPadDevice.TextCells(test ? "HunkBrowser test" : browser.Text);
+    var pins = test ? TestPins() : browser.Pins(braille);
+    string line = test ? "HunkBrowser test" : browser.Line;
+    var text = DotPadDevice.TextCells(line);
     var sb = new StringBuilder($"--- {(test ? "test pattern" : browser.Status)}\n");
     for (int cy = 0; cy < 10; cy++)
     {
@@ -105,9 +107,9 @@ void Draw()
                     if (pins[cy * 4 + r, cx * 2 + c]) dots |= 1 << (r < 3 ? r + 3 * c : 6 + c);
             sb.Append((char)(0x2800 + dots));
         }
-        sb.Append("|\n");
+        sb.Append('|').Append(test || cy % 2 == 1 ? "" : "  " + browser.Listing(cy / 2)).Append('\n');
     }
-    sb.Append('|').Append(string.Concat(text.Select(b => (char)(0x2800 + b)))).Append('|');
+    sb.Append('|').Append(string.Concat(text.Select(b => (char)(0x2800 + b)))).Append("|  ").Append(line);
     Console.WriteLine(sb);
     pad?.Show(DotPadDevice.PackGraphic(pins), text);
 }
