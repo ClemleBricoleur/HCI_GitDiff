@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "description": "Demo git graph for the first DotPad prototype. Commits are listed oldest first; branches are listed in the order of their lanes (top to bottom on the pad). 22 commits = more than one screen (10), so panning can be tested. Later, the git logic will generate this file from a real repository.",
+  "branches": [
+    { "name": "main" },
+    { "name": "bugfix" },
+    { "name": "feature/login" }
+  ],
+  "commits": [
+    { "id": "c1",  "branch": "main",          "parents": [],            "message": "Initial commit" },
+    { "id": "c2",  "branch": "main",          "parents": ["c1"],        "message": "Add README" },
+    { "id": "c3",  "branch": "main",          "parents": ["c2"],        "message": "Fix typo" },
+    { "id": "c4",  "branch": "feature/login", "parents": ["c2"],        "message": "Login form" },
+    { "id": "c5",  "branch": "bugfix",        "parents": ["c3"],        "message": "Hotfix crash" },
+    { "id": "c6",  "branch": "feature/login", "parents": ["c4"],        "message": "Validate input" },
+    { "id": "c7",  "branch": "feature/login", "parents": ["c6"],        "message": "Login tests" },
+    { "id": "c8",  "branch": "main",          "parents": ["c3", "c5"],  "message": "Merge bugfix" },
+    { "id": "c9",  "branch": "main",          "parents": ["c8", "c7"],  "message": "Merge feature/login" },
+    { "id": "c10", "branch": "main",          "parents": ["c9"],        "message": "Release v1.0" },
+    { "id": "c11", "branch": "main",          "parents": ["c10"],       "message": "Update deps" },
+    { "id": "c12", "branch": "feature/login", "parents": ["c7"],        "message": "Remember me" },
+    { "id": "c13", "branch": "bugfix",        "parents": ["c11"],       "message": "Fix login redirect" },
+    { "id": "c14", "branch": "main",          "parents": ["c11"],       "message": "Add CI pipeline" },
+    { "id": "c15", "branch": "feature/login", "parents": ["c12"],       "message": "Password reset" },
+    { "id": "c16", "branch": "bugfix",        "parents": ["c13"],       "message": "Regression test" },
+    { "id": "c17", "branch": "main",          "parents": ["c14", "c16"], "message": "Merge bugfix" },
+    { "id": "c18", "branch": "feature/login", "parents": ["c15"],       "message": "Reset email" },
+    { "id": "c19", "branch": "feature/login", "parents": ["c18"],       "message": "Polish UI" },
+    { "id": "c20", "branch": "main",          "parents": ["c17"],       "message": "Bump version" },
+    { "id": "c21", "branch": "main",          "parents": ["c20", "c19"], "message": "Merge feature/login" },
+    { "id": "c22", "branch": "main",          "parents": ["c21"],       "message": "Release v1.1" }
+  ]
+}

@@ -1,0 +1,140 @@
+import { GitGraph } from '../model/graph';
+
+/**
+ * Commit cursor that follows the way a finger traces the pad:
+ *  - prev / next follow the drawn line of the CURRENT branch (first-parent edges, never
+ *    "whatever is next in the same row"). At the end of a branch, next follows the line
+ *    into the commit it was merged into; at the start, prev follows it back to the fork point.
+ *  - origin jumps back to the commit the branch was forked from.
+ *  - up / down switch to another branch, but only where a line connects to it
+ *    (a fork point or a merge). The cursor jumps to the connected commit on the
+ *    nearest branch above / below, and prev / next then continue in that branch.
+ *
+ * Every move returns a short message for the 20-cell braille line, or undefined
+ * when the normal "branch: message" text should be shown.
+ */
+export class GraphNavigator {
+    private _selected: number | undefined;
+    private readonly indexOf: Map<string, number>;
+    private readonly laneOf: Map<string, number>;
+    private readonly children: number[][];
+
+    constructor(private readonly graph: GitGraph) {
+        this.indexOf = new Map(graph.commits.map((c, i) => [c.id, i]));
+        this.laneOf = new Map(graph.branches.map((b, i) => [b.name, i]));
+        this.children = graph.commits.map(() => []);
+        graph.commits.forEach((c, i) =>
+            c.parents.forEach(p => this.children[this.indexOf.get(p)!].push(i)));
+    }
+
+    get selected(): number | undefined { return this._selected; }
+    set selected(i: number | undefined) { this._selected = i; }
+
+    /** First key press: start at the newest commit of the top branch (usually main). */
+    private ensureSelected(): boolean {
+        if (this._selected !== undefined) { return false; }
+        const top = this.graph.branches[0]?.name;
+        const commits = this.graph.commits;
+        let i = commits.length - 1;
+        while (i > 0 && commits[i].branch !== top) { i--; }
+        this._selected = commits[i]?.branch === top ? i : commits.length - 1;
+        return true;
+    }
+
+    private branchOf(i: number): string { return this.graph.commits[i].branch; }
+
+    private firstParent(i: number): number | undefined {
+        const p = this.graph.commits[i].parents[0];
+        return p === undefined ? undefined : this.indexOf.get(p);
+    }
+
+    /**
+     * Previous commit along the drawn line: the first parent, if it is on the same branch.
+     * (Commits are linked by edges, not by sharing a row: two separate branches that
+     * happen to use the same name/row are never joined.)
+     */
+    private prevOnLine(i: number): number | undefined {
+        const p = this.firstParent(i);
+        return p !== undefined && this.branchOf(p) === this.branchOf(i) ? p : undefined;
+    }
+
+    /** Next commit along the drawn line: a same-branch child that continues from i. */
+    private nextOnLine(i: number): number | undefined {
+        return this.children[i].find(j => this.firstParent(j) === i && this.branchOf(j) === this.branchOf(i));
+    }
+
+    /** First commit of the branch segment i belongs to. */
+    private segmentStart(i: number): number {
+        let s = i;
+        for (let p = this.prevOnLine(s); p !== undefined; p = this.prevOnLine(s)) { s = p; }
+        return s;
+    }
+    private lane(i: number): number { return this.laneOf.get(this.branchOf(i))!; }
+
+    /** Commits on other branches that are directly connected to commit i by a line. */
+    private crossLinks(i: number): number[] {
+        const parents = this.graph.commits[i].parents.map(p => this.indexOf.get(p)!);
+        return [...parents, ...this.children[i]].filter(j => this.branchOf(j) !== this.branchOf(i));
+    }
+
+    prev(): string | undefined {
+        if (this.ensureSelected()) { return undefined; }
+        const i = this._selected!;
+        const p = this.prevOnLine(i);
+        if (p !== undefined) { this._selected = p; return undefined; }
+        // Start of the branch: follow the line back to the commit it was forked from.
+        const from = this.firstParent(i);
+        if (from !== undefined) {
+            this._selected = from;
+            return `forked from ${this.branchOf(from)}`;
+        }
+        return 'start of history';
+    }
+
+    /** Along the branch; at its end, follow the line into the commit it was merged into. */
+    next(): string | undefined {
+        if (this.ensureSelected()) { return undefined; }
+        const i = this._selected!;
+        const n = this.nextOnLine(i);
+        if (n !== undefined) { this._selected = n; return undefined; }
+        const mergedInto = this.children[i].find(j => this.firstParent(j) !== i);
+        if (mergedInto !== undefined) {
+            this._selected = mergedInto;
+            return `merged into ${this.branchOf(mergedInto)}`;
+        }
+        return `end of ${this.branchOf(i)}`;
+    }
+
+    /**
+     * Jump to where the current branch came from: the commit it was forked from,
+     * or the very first commit if the branch has no fork point (e.g. main).
+     */
+    origin(): string | undefined {
+        if (this.ensureSelected()) { return undefined; }
+        const start = this.segmentStart(this._selected!);
+        const forkPoint = this.firstParent(start);
+        this._selected = forkPoint ?? start;
+        return forkPoint !== undefined
+            ? `origin, on ${this.branchOf(forkPoint)}`
+            : `origin of ${this.branchOf(start)}`;
+    }
+
+    up(): string | undefined { return this.switchBranch(-1); }
+    down(): string | undefined { return this.switchBranch(+1); }
+
+    private switchBranch(dir: -1 | 1): string | undefined {
+        if (this.ensureSelected()) { return undefined; }
+        const i = this._selected!;
+        const myLane = this.lane(i);
+        const candidates = this.crossLinks(i).filter(j => Math.sign(this.lane(j) - myLane) === dir);
+        if (!candidates.length) {
+            return dir < 0 ? 'no branch above' : 'no branch below';
+        }
+        // Nearest lane first, then nearest in time.
+        candidates.sort((a, b) =>
+            Math.abs(this.lane(a) - myLane) - Math.abs(this.lane(b) - myLane) ||
+            Math.abs(a - i) - Math.abs(b - i));
+        this._selected = candidates[0];
+        return undefined;
+    }
+}
