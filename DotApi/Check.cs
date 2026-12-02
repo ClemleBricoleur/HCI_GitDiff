@@ -57,8 +57,53 @@ static class Check
             && !pad.ShowText("x", DotPadLanguage.English, 1) && !pad.ClearPins() && !pad.ClearText() && !pad.Vibrate(100, 100, 1));
         That("vibrate only takes 1 to 5 pulses", Throws<ArgumentOutOfRangeException>(() => pad.Vibrate(100, 100, 0))
             && Throws<ArgumentOutOfRangeException>(() => pad.Vibrate(100, 100, 6)));
+        That("a frame must be 300 bytes", !pad.ShowGraphic(new byte[300]) && Throws<ArgumentException>(() => pad.ShowGraphic(new byte[299])));
 
+        BridgeMessages();
+        BridgeRunsWithoutDevice();
         return failures;
+    }
+
+    static void BridgeMessages()
+    {
+        string frame = new string('0', 598) + "fF";
+        That("bridge reads a frame", Bridge.Parse($$"""{"type":"graphics","data":"{{frame}}"}""") is Bridge.Graphics g
+            && g.Data.Length == 300 && g.Data[299] == 0xFF && g.Data.Take(299).All(b => b == 0));
+        That("bridge reads text", Bridge.Parse("""{"type":"text","text":"main: fix"}""") is Bridge.Text { Value: "main: fix" });
+        That("bridge reads quit", Bridge.Parse("""{"type":"quit"}""") is Bridge.Quit);
+        string[] bad =
+        [
+            "not json", "[]", """{"text":"no type"}""", """{"type":"dance"}""", """{"type":"text"}""",
+            """{"type":"graphics","data":"00"}""", $$"""{"type":"graphics","data":"{{new string('Z', 600)}}"}""",
+        ];
+        That("bridge rejects bad lines", bad.All(line => Bridge.Parse(line) is Bridge.Invalid));
+        That("key names match the VS Code extension", string.Join(" ", Enum.GetValues<DotPadKey>().Select(Bridge.KeyName))
+            == "F1 F2 F3 F4 PAN_LEFT PAN_RIGHT");
+    }
+
+    // Starts this program as a bridge without a Dot Pad and talks to it through stdin/stdout, like the extension does.
+    static void BridgeRunsWithoutDevice()
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--bridge --dry-run")
+        {
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        };
+        using var bridge = System.Diagnostics.Process.Start(start)!;
+        var stderr = bridge.StandardError.ReadToEndAsync();
+        string? ready = bridge.StandardOutput.ReadLine();
+        bridge.StandardInput.WriteLine($$"""{"type":"graphics","data":"01{{new string('0', 598)}}"}""");
+        bridge.StandardInput.WriteLine("""{"type":"text","text":"abc"}""");
+        bridge.StandardInput.WriteLine("oops");
+        bridge.StandardInput.WriteLine("""{"type":"quit"}""");
+        string? error = bridge.StandardOutput.ReadLine();
+        bool exited = bridge.WaitForExit(10_000);
+        string drawn = exited ? stderr.Result : "";
+
+        That("bridge says ready first", ready == """{"type":"ready","device":"dry-run"}""", ready ?? "nothing");
+        That("bridge answers a bad line with an error", error?.StartsWith("""{"type":"error","message":""") == true, error ?? "nothing");
+        That("bridge stops on quit", exited && bridge.ExitCode == 0);
+        // The frame has only the top left pin up, the text is "abc" in braille.
+        That("bridge draws the frame and the text", drawn.Contains('⠁') && drawn.Contains("abc") && drawn.Contains("⠁⠃⠉"));
     }
 
     static void Pin(int row, int column, int index, byte expected)

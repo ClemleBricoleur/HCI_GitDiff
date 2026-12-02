@@ -22,6 +22,35 @@ dotnet run -- --probe --ble           # same over Bluetooth
 braille line, vibrates, and then prints every key you press. It also prints how long each
 display update took.
 
+## Use it from the VS Code extension
+
+The extension is TypeScript, so it can't call this C# code directly. `--bridge` runs this
+program as a helper: the extension starts it and they talk through stdin/stdout, one JSON
+object per line.
+
+```powershell
+dotnet run -- --bridge --usb          # or --usb COM5, --ble, --ble 1A2B
+dotnet run -- --bridge --dry-run      # no Dot Pad, frames and text are drawn on stderr
+```
+
+| Direction | Line |
+| --- | --- |
+| extension to bridge | `{"type":"graphics","data":"<600 hex digits>"}` (the 300 bytes from `toDisplayBytes()`) |
+| extension to bridge | `{"type":"text","text":"main: fix login"}` (translated to braille, first 20 cells) |
+| extension to bridge | `{"type":"quit"}` |
+| bridge to extension | `{"type":"ready","device":"COM5"}`, `{"type":"key","key":"F1"}`, `{"type":"disconnected"}`, `{"type":"error","message":"..."}` |
+
+Key names are the same as `DotPadKey` in the extension: `F1` to `F4`, `PAN_LEFT`, `PAN_RIGHT`.
+If frames come faster than the pins can move, only the newest one is sent.
+
+`vscode/sdkOutput.ts` is the extension side. It goes in the extension's `src/dotpad/` folder and
+implements the same `DotPadOutput` interface as the emulator, so the extension can use it in
+place of `EmulatorPanel.show()`:
+
+```ts
+new SdkOutput('C:\\...\\DotApi\\bin\\Debug\\net10.0-windows\\DotApi.exe', ['--usb'], line => console.log(line))
+```
+
 ## Use it from code
 
 ```csharp
@@ -60,5 +89,9 @@ The 3.0.0 PDF in the sample code repo doesn't have the key down/up callbacks, th
 ## Not tested yet
 
 None of this has run on a real Dot Pad. `--check` only proves the functions exist in the DLL,
-the names and enums match the header, and translation works. Connecting, pins, keys, vibration
-and the refresh time still need `--probe` with the device.
+the names and enums match the header, translation works, and the bridge works in `--dry-run`.
+Connecting, pins, keys, vibration and the refresh time still need `--probe` with the device.
+
+I also ran `sdkOutput.ts` with the extension's own renderer and the demo graph against
+`--bridge --dry-run`: the frame the bridge drew matched the extension's canvas pin for pin.
+Keys can only be tried on the device.

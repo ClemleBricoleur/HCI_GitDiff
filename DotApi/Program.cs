@@ -18,6 +18,8 @@ if (args.Contains("--scan"))
     Console.WriteLine("Bluetooth (10 s): " + string.Join(", ", DotPad.Scan(true, 10)));
     return 0;
 }
+if (args.Contains("--bridge"))
+    return Bridge.Run(args.Contains("--ble"), Option(args.Contains("--ble") ? "--ble" : "--usb"), args.Contains("--dry-run"));
 if (args.Contains("--probe") && (args.Contains("--usb") || args.Contains("--ble")))
     return Probe(args.Contains("--ble"), Option(args.Contains("--ble") ? "--ble" : "--usb"));
 
@@ -26,6 +28,8 @@ Console.WriteLine("""
     dotnet run -- --scan                  list the Dot Pads it can find
     dotnet run -- --probe --usb [COM5]    try each API function on a real Dot Pad
     dotnet run -- --probe --ble [1A2B]    same over Bluetooth
+    dotnet run -- --bridge --usb [COM5]   let another program use the Dot Pad (JSON lines on stdin/stdout)
+    dotnet run -- --bridge --dry-run      same without a Dot Pad, draws on stderr
     """);
 return 1;
 

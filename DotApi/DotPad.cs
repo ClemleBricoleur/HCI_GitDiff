@@ -6,8 +6,8 @@ namespace DotApi;
 // All the events fire on an SDK thread, not on the caller's thread.
 public sealed class DotPad : IDisposable
 {
-    public const int PinWidth = 60, PinHeight = 40, BrailleCells = 20;
-    const int CellsWide = 30, GraphicBytes = 300;
+    public const int PinWidth = 60, PinHeight = 40, BrailleCells = 20, GraphicBytes = 300;
+    const int CellsWide = 30;
 
     // The SDK only holds raw pointers to callbacks, so the GC must not collect them.
     static readonly List<Delegate> alive = [];
@@ -86,9 +86,12 @@ public sealed class DotPad : IDisposable
         && DotPadSdk.DOT_PAD_GET_FW_VERSION(handle)
         && DotPadSdk.DOT_PAD_GET_HW_VERSION(handle);
 
-    public bool ShowPins(bool[,] pins)
+    public bool ShowPins(bool[,] pins) => ShowGraphic(PackPins(pins));
+
+    // 300 bytes in the format PackPins makes, e.g. a frame from the VS Code extension.
+    public bool ShowGraphic(byte[] data)
     {
-        byte[] data = PackPins(pins);
+        if (data.Length != GraphicBytes) throw new ArgumentException($"a frame is {GraphicBytes} bytes", nameof(data));
         return IsConnected && DotPadSdk.DOT_PAD_DISPLAY_DATA(data, data.Length, handle);
     }
 
