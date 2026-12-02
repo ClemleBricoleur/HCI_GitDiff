@@ -400,5 +400,127 @@ class BranchPins(unittest.TestCase):
                 self.assertEqual(bp.main([str(path)]), 1)
 
 
+
+def chain(n):
+    """n commits in one line, newest first, the newest one on main."""
+    ids = [f"c{i:02d}" for i in range(n)]
+    return graph_dict([commit(c, ids[i + 1]) if i < n - 1 else commit(c) for i, c in enumerate(ids)],
+                      {ids[0]: ["main"]}, collapse=False)
+
+
+def block(cx, cy, r):
+    return {(x, y) for x in range(cx - r, cx + r + 1) for y in range(cy - r, cy + r + 1)}
+
+
+class HorizontalAndSelection(unittest.TestCase):
+    """The horizontal layout and the selected-commit cues (after the Nov. 2026 mentoring)."""
+
+    def fork(self):
+        # f is the fork; x (feature, lane 1) and m (main, lane 0) both start from it.
+        return graph_dict([commit("x", "f"), commit("m", "f"), commit("f", "r"), commit("r")],
+                          {"x": ["feature"], "m": ["main"]}, base="m")
+
+    def test_horizontal_puts_the_oldest_commit_on_the_left(self):
+        page = bp.render_page(chain(2), orientation="horizontal")
+        self.assertEqual(raised(page) & block(4, 5, 1), block(4, 5, 1))     # oldest, x = 4
+        self.assertEqual(raised(page) & block(10, 5, 1), block(10, 5, 1))   # newest, x = 10
+        self.assertTrue(all((x, 5) in raised(page) for x in range(4, 11)))  # the line between
+
+    def test_horizontal_pages_and_arrows(self):
+        pages = bp.render_pages(chain(25), orientation="horizontal")
+        self.assertEqual([(p["first_row"], p["last_row"]) for p in pages], [(0, 9), (10, 19), (20, 24)])
+        newer, older = (59, 38), (0, 38)
+        self.assertEqual([(newer in raised(p), older in raised(p)) for p in pages],
+                         [(False, True), (True, True), (True, False)])
+        self.assertEqual(bp.page_of(12, "horizontal"), 1)
+
+    def test_lanes_become_rows_and_bends_are_45_degrees(self):
+        pins = raised(bp.render_page(self.fork(), orientation="horizontal"))
+        # x (newest, lane 1 = pin row 11) joins the fork f (lane 0 = row 5) with a diagonal.
+        x_centre = (4 + 6 * 3, 11)            # 4 nodes on the page: x is the 4th from the left
+        self.assertEqual(pins & block(*x_centre, 1), block(*x_centre, 1))
+        self.assertTrue({(13, 8), (12, 7)} <= pins)
+
+    def test_default_selection_is_a_pointer_a_lane_tick_and_a_big_block(self):
+        graph = self.fork()
+        page = bp.render_page(graph, orientation="horizontal", selected=0)
+        pins, cx, cy = raised(page), 4 + 6 * 3, 11
+        self.assertTrue({(cx - 1, 0), (cx, 0), (cx + 1, 0), (cx, 1), (cx, 2)} <= pins)   # pointer
+        self.assertTrue({(0, cy), (1, cy)} <= pins)                                       # lane tick
+        self.assertEqual(pins & block(cx, cy, 3), block(cx, cy, 2))                      # 5x5 + flat ring
+
+    def test_cross_and_hollow_variants(self):
+        graph, cx, cy = self.fork(), 4 + 6 * 3, 11
+        cross = raised(bp.render_page(graph, orientation="horizontal", selected=0, highlight=["cross"]))
+        self.assertEqual(cross & block(cx, cy, 2), {(cx + d, cy + d) for d in range(-2, 3)}
+                         | {(cx + d, cy - d) for d in range(-2, 3)})
+        hollow = raised(bp.render_page(graph, orientation="horizontal", selected=0, highlight=["hollow"]))
+        self.assertEqual(hollow & block(cx, cy, 2), block(cx, cy, 2) - {(cx, cy)})
+        for pins in (cross, hollow):                       # no pointer unless "marker" is asked
+            self.assertNotIn((cx, 0), pins)
+
+    def test_lineage_is_two_pins_wide_only_on_the_selected_line(self):
+        graph = chain(4)
+        plain = raised(bp.render_page(graph, orientation="horizontal"))
+        thick = raised(bp.render_page(graph, orientation="horizontal", selected=0, highlight=["lineage"]))
+        added = thick - plain
+        self.assertTrue(added)
+        self.assertTrue(all(y == 6 for _, y in added))     # one row under the line (row 5)
+        for row in range(4):                                # never touching a node
+            cx = 4 + 6 * (3 - row)
+            self.assertFalse(added & block(cx, 5, 2))
+        other = raised(bp.render_page(graph, orientation="horizontal", selected=3, highlight=["lineage"]))
+        self.assertEqual(other, plain)                      # the oldest commit has no line behind it
+
+    def test_selection_off_the_page_changes_nothing(self):
+        graph = chain(12)
+        self.assertEqual(bp.render_page(graph, orientation="horizontal", selected=11),
+                         bp.render_page(graph, orientation="horizontal"))
+        # Vertically the top pin row is empty, so a leaked lane tick would show there.
+        self.assertEqual(bp.render_page(graph, selected=10), bp.render_page(graph))
+
+    def test_vertical_selection_points_from_the_right_edge(self):
+        pins = raised(bp.render_page(chain(2), selected=1))
+        cy = bp._y(1, 0) + 1
+        self.assertTrue({(54, cy), (55, cy), (56, cy - 1), (56, cy), (56, cy + 1)} <= pins)
+
+    def test_bad_arguments(self):
+        with self.assertRaises(ValueError):
+            bp.render_page(chain(2), orientation="diagonal")
+        with self.assertRaises(ValueError):
+            bp.render_page(chain(2), selected=0, highlight=["sparkle"])
+
+    def test_png_is_a_valid_picture_of_the_pins(self):
+        import struct
+        import zlib
+        page = bp.render_page(chain(2), orientation="horizontal")
+        data = bp.to_png(page["pins"], scale=12)
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack(">II", data[16:24])
+        self.assertEqual((width, height), (720, 480))
+        start = data.index(b"IDAT") + 4
+        length = struct.unpack(">I", data[start - 8:start - 4])[0]
+        raw = zlib.decompress(data[start:start + length])
+        self.assertEqual(len(raw), 480 * (1 + 720 * 3))
+        def pixel(px, py):
+            i = py * (1 + 720 * 3) + 1 + px * 3
+            return raw[i:i + 3]
+        self.assertEqual(pixel(4 * 12 + 6, 5 * 12 + 6), bytes((238, 242, 243)))   # raised pin centre
+        self.assertEqual(pixel(30 * 12 + 6, 30 * 12 + 6), bytes((52, 61, 67)))     # flat pin centre
+
+    def test_command_line_options(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, png = Path(tmp) / "graph.json", Path(tmp) / "sel.png"
+            path.write_text(json.dumps(self.fork()), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(bp.main([str(path), "--horizontal", "--select", "0",
+                                          "--highlight", "marker,lineage", "--png", str(png)]), 0)
+            self.assertEqual(png.read_bytes()[:4], b"\x89PNG")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(bp.main([str(path), "--select", "9"]), 1)
+                self.assertEqual(bp.main([str(path), "--select", "0", "--highlight", "sparkle"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
