@@ -4,3 +4,6 @@ node_modules/
 out/
 *.vsix
 .vscode-test/
+bin/
+obj/
+demo_repos/
