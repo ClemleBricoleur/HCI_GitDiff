@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace DotApi;
 
-// Lets a program in another language use the Dot Pad, e.g. Aaron's VS Code extension (see vscode/sdkOutput.ts).
+// Lets a program in another language use the Dot Pad, e.g. the VS Code extension (see src/dotpad/sdkOutput.ts).
 // One JSON object per line:
 //   stdin:  {"type":"graphics","data":"<300 bytes as 600 hex digits>"}  {"type":"text","text":"..."}  {"type":"quit"}
 //   stdout: {"type":"ready","device":"COM5"}  {"type":"key","key":"F1"}  {"type":"disconnected"}  {"type":"error","message":"..."}
