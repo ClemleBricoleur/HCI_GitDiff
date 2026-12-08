@@ -1,0 +1,45 @@
+{
+  "name": "dotpadgitextension",
+  "displayName": "DotPad Git Graph",
+  "description": "Shows a git commit graph on a DotPad tactile display so blind and visually impaired developers can trace branches with their fingers.",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.140.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "dotpadgit.showDemoGraph",
+        "title": "DotPad: Show Demo Git Graph"
+      },
+      {
+        "command": "dotpadgit.openGraphFile",
+        "title": "DotPad: Show Git Graph from JSON File..."
+      },
+      {
+        "command": "dotpadgit.openEmulator",
+        "title": "DotPad: Open Emulator"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "preview": "npm run compile && node ./out/tools/asciiPreview.js",
+    "pretest": "npm run compile",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.19.2",
+    "@types/vscode": "^1.140.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "typescript": "^6.0.3"
+  }
+}
