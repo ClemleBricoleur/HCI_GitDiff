@@ -43,13 +43,9 @@ dotnet run -- --bridge --dry-run      # no Dot Pad, frames and text are drawn on
 Key names are the same as `DotPadKey` in the extension: `F1` to `F4`, `PAN_LEFT`, `PAN_RIGHT`.
 If frames come faster than the pins can move, only the newest one is sent.
 
-`vscode/sdkOutput.ts` is the extension side. It goes in the extension's `src/dotpad/` folder and
-implements the same `DotPadOutput` interface as the emulator, so the extension can use it in
-place of `EmulatorPanel.show()`:
-
-```ts
-new SdkOutput('C:\\...\\DotApi\\bin\\Debug\\net10.0-windows\\DotApi.exe', ['--usb'], line => console.log(line))
-```
+The extension side is `src/dotpad/sdkOutput.ts`. It implements the same `DotPadOutput`
+interface as the emulator. In VS Code, **DotPad: Connect Real Dot Pad...** starts the bridge,
+see "Use the real Dot Pad" in the main README.
 
 ## Use it from code
 
@@ -94,4 +90,5 @@ Connecting, pins, keys, vibration and the refresh time still need `--probe` with
 
 I also ran `sdkOutput.ts` with the extension's own renderer and the demo graph against
 `--bridge --dry-run`: the frame the bridge drew matched the extension's canvas pin for pin.
-Keys can only be tried on the device.
+In VS Code, connect (dry run), disconnect, and a failed connection to a missing COM port all
+start and stop the bridge as they should. Keys can only be tried on the device.

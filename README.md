@@ -19,11 +19,19 @@ Until the git logic exists, it reads a demo JSON file: `examples/demo_graph.json
 
 Quick check without VS Code: `npm run preview` prints the pin image and the 300-byte frame in the terminal.
 
+### Use the real Dot Pad
+1. Build the Dot API once: `cd DotApi`, then `dotnet build` (needs the .NET 10 SDK, see `DotApi/README.md`).
+2. In the Extension Development Host: `Ctrl+Shift+P` → **DotPad: Connect Real Dot Pad...** and pick USB or Bluetooth. "No Dot Pad (dry run)" works without the device.
+3. Show a graph as usual. The emulator keeps showing the same thing, and keys work from both.
+4. **DotPad: Disconnect Real Dot Pad** goes back to the emulator only. The bridge's log is in the Output panel under "DotPad".
+
 ### Code layout
 - `src/model/graph.ts`: JSON format (branches + commits, oldest first)
 - `src/render/graphRenderer.ts`: graph → 60x40 pins (layout constants to tune in user tests)
 - `src/dotpad/pinCanvas.ts`: pin bitmap → 300-byte frame for `DOT_PAD_DISPLAY_DATA`
-- `src/dotpad/output.ts`: output interface (emulator now, SDK DLL later)
+- `src/dotpad/output.ts`: output interface (emulator or real Dot Pad)
+- `src/dotpad/sdkOutput.ts`: real Dot Pad, through `DotApi.exe --bridge` (see `DotApi/README.md`)
+- `src/dotpad/multiOutput.ts`: same frames on the emulator and the Dot Pad
 - `src/emulator/emulatorPanel.ts`: on-screen DotPad emulator (webview)
 
 The DotPad SDK (`dotpadSDK/`) contains no emulator, so `src/emulator` is our own.
