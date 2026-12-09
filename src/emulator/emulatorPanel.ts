@@ -14,6 +14,12 @@ export class EmulatorPanel implements DotPadOutput {
 
     private lastBytes: Uint8Array | undefined;
     private lastText = '';
+    /**
+     * Set when the user closes the panel. VS Code throws on any use of a closed webview, and the
+     * emulator may still receive frames afterwards (e.g. next to the real Dot Pad in a MultiOutput),
+     * so a closed emulator silently ignores them instead of breaking the other outputs.
+     */
+    private closed = false;
 
     static show(): EmulatorPanel {
         if (EmulatorPanel.current) {
@@ -40,17 +46,20 @@ export class EmulatorPanel implements DotPadOutput {
             }
         });
         panel.onDidDispose(() => {
+            this.closed = true;
             EmulatorPanel.current = undefined;
             this.keyEmitter.dispose();
         });
     }
 
     displayGraphics(bytes: Uint8Array): void {
+        if (this.closed) { return; }
         this.lastBytes = bytes;
         this.panel.webview.postMessage({ type: 'graphics', bytes: Array.from(bytes) });
     }
 
     displayText(text: string): void {
+        if (this.closed) { return; }
         this.lastText = text;
         this.panel.webview.postMessage({ type: 'text', text });
     }
