@@ -23,8 +23,26 @@
       {
         "command": "dotpadgit.openEmulator",
         "title": "DotPad: Open Emulator"
+      },
+      {
+        "command": "dotpadgit.connectDotPad",
+        "title": "DotPad: Connect Real Dot Pad..."
+      },
+      {
+        "command": "dotpadgit.disconnectDotPad",
+        "title": "DotPad: Disconnect Real Dot Pad"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "DotPad",
+      "properties": {
+        "dotpadgit.dotApiPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to DotApi.exe. Empty means DotApi/bin/Debug/net10.0-windows/DotApi.exe in this repository."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

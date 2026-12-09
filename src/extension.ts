@@ -1,8 +1,11 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
 import * as path from 'path';
 import { GitGraph, loadGraph } from './model/graph';
 import { commitsPerScreen, renderGraph } from './render/graphRenderer';
 import { DotPadKey, DotPadOutput } from './dotpad/output';
+import { MultiOutput } from './dotpad/multiOutput';
+import { SdkOutput } from './dotpad/sdkOutput';
 import { EmulatorPanel } from './emulator/emulatorPanel';
 import { GraphNavigator } from './navigation/graphNavigator';
 
@@ -97,18 +100,72 @@ class GraphSession implements vscode.Disposable {
 const DOUBLE_PRESS_MS = 400;
 
 let session: GraphSession | undefined;
+let currentGraph: GitGraph | undefined;
+let dotPad: SdkOutput | undefined;     // the real Dot Pad, once connected
+let both: MultiOutput | undefined;
 
 function showGraph(graph: GitGraph): void {
     session?.dispose();
-    session = new GraphSession(graph, EmulatorPanel.show());
+    both?.dispose();
+    currentGraph = graph;
+    // With the real Dot Pad the emulator stays on screen too, so others can follow.
+    both = dotPad ? new MultiOutput([EmulatorPanel.show(), dotPad]) : undefined;
+    session = new GraphSession(graph, both ?? EmulatorPanel.show());
 }
+
+function disconnectDotPad(): void {
+    const pad = dotPad;
+    dotPad = undefined;
+    pad?.dispose();
+    if (currentGraph) { showGraph(currentGraph); }
+}
+
+const CONNECTIONS = [
+    { label: 'USB', args: ['--usb'] },
+    { label: 'Bluetooth', args: ['--ble'] },
+    { label: 'No Dot Pad (dry run, frames go to the DotPad log)', args: ['--dry-run'] },
+];
 
 const LAST_DIR_KEY = 'dotpadgit.lastGraphDir';
 
 export function activate(context: vscode.ExtensionContext) {
     const examplesDir = path.join(context.extensionPath, 'examples');
+    const log = vscode.window.createOutputChannel('DotPad');
 
     context.subscriptions.push(
+        log,
+
+        // Starts DotApi.exe --bridge (see DotApi/README.md). Can also be given the arguments directly,
+        // e.g. '--usb COM5', for a keybinding.
+        vscode.commands.registerCommand('dotpadgit.connectDotPad', async (connection?: string) => {
+            const args = connection?.split(' ')
+                ?? (await vscode.window.showQuickPick(CONNECTIONS, { placeHolder: 'How is the Dot Pad connected?' }))?.args;
+            if (!args) { return; }
+            const exe = vscode.workspace.getConfiguration('dotpadgit').get<string>('dotApiPath')
+                || path.join(context.extensionPath, 'DotApi', 'bin', 'Debug', 'net10.0-windows', 'DotApi.exe');
+            if (!fs.existsSync(exe)) {
+                vscode.window.showErrorMessage(`DotApi.exe not found at ${exe}. Build it first: cd DotApi, then dotnet build.`);
+                return;
+            }
+            disconnectDotPad();
+            const pad = new SdkOutput(exe, args, line => log.appendLine(line));
+            pad.onStatus(s => {
+                if (s.type === 'ready') {
+                    vscode.window.showInformationMessage(`Dot Pad connected (${s.device}).`);
+                } else if (s.type === 'disconnected') {
+                    vscode.window.showWarningMessage('Dot Pad disconnected.');
+                } else if (s.type === 'error') {
+                    vscode.window.showErrorMessage(`Dot Pad: ${s.message}`);
+                } else if (s.type === 'stopped' && dotPad === pad) {
+                    disconnectDotPad();   // the bridge ended on its own, back to the emulator only
+                }
+            });
+            dotPad = pad;
+            if (currentGraph) { showGraph(currentGraph); }
+        }),
+
+        vscode.commands.registerCommand('dotpadgit.disconnectDotPad', () => disconnectDotPad()),
+
         vscode.commands.registerCommand('dotpadgit.openEmulator', () => {
             EmulatorPanel.show();
         }),
@@ -142,7 +199,15 @@ export function activate(context: vscode.ExtensionContext) {
             }
         }),
 
-        { dispose: () => { session?.dispose(); session = undefined; } },
+        {
+            dispose: () => {
+                session?.dispose();
+                session = undefined;
+                both?.dispose();
+                dotPad?.dispose();
+                dotPad = undefined;
+            },
+        },
     );
 }
 

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git diff JSON preview</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 900px; margin: 3rem auto; padding: 0 1rem; color: #192338; }
+    h1 { margin-bottom: .25rem; }
+    form { padding: 1.25rem; background: #f0f4f8; border-radius: .5rem; }
+    label { display: block; margin: .75rem 0 .25rem; }
+    input, select, button { font: inherit; padding: .5rem; }
+    input[type=text] { width: min(90%, 25rem); }
+    button { margin-top: 1rem; cursor: pointer; }
+    button:disabled { cursor: wait; }
+    pre { background: #132035; color: #e7eef8; padding: 1rem; border-radius: .5rem; overflow: auto; max-height: 32rem; }
+    #status { font-weight: 600; }
+    .help { color: #455369; }
+  </style>
+</head>
+<body>
+  <h1>Git diff JSON preview</h1>
+  <p class="help">Load real Git changes through the FastAPI bridge. <a href="/docs">API documentation</a></p>
+  <form id="diff-form">
+    <label for="mode">Changes to load</label>
+    <select id="mode" name="mode">
+      <option value="unstaged">Unstaged changes</option>
+      <option value="staged">Staged changes</option>
+      <option value="compare">Compare commits or branches</option>
+    </select>
+    <div id="revisions" hidden>
+      <label for="base">Base revision</label>
+      <input id="base" type="text" value="HEAD~1" placeholder="main" maxlength="256">
+      <label for="head">Head revision</label>
+      <input id="head" type="text" value="HEAD" placeholder="feature-branch" maxlength="256">
+    </div>
+    <label><input id="include-content" type="checkbox" checked> Include changed lines of code</label>
+    <button id="load" type="submit">Load diff</button>
+  </form>
+  <p id="status" role="status" aria-live="polite">Choose a mode, then load the diff.</p>
+  <p class="help">An empty result is normal when there are no changes in the selected mode. Untracked files are excluded by Git diff.</p>
+  <pre id="output" aria-label="JSON response">No response loaded yet.</pre>
+  <script>
+    const form = document.getElementById("diff-form");
+    const mode = document.getElementById("mode");
+    const base = document.getElementById("base");
+    const head = document.getElementById("head");
+    const status = document.getElementById("status");
+    const output = document.getElementById("output");
+    const load = document.getElementById("load");
+
+    function updateMode() {
+      const comparing = mode.value === "compare";
+      document.getElementById("revisions").hidden = !comparing;
+      base.required = head.required = comparing;
+      base.disabled = head.disabled = !comparing;
+    }
+    mode.addEventListener("change", updateMode);
+    updateMode();
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      load.disabled = true;
+      status.textContent = "Loading changes…";
+      output.textContent = "";
+      const params = new URLSearchParams({
+        mode: mode.value,
+        include_content: String(document.getElementById("include-content").checked),
+      });
+      if (mode.value === "compare") {
+        params.set("base", base.value);
+        params.set("head", head.value);
+      }
+      try {
+        const response = await fetch(`/api/diff?${params}`, {cache: "no-store"});
+        const data = await response.json();
+        output.textContent = JSON.stringify(data, null, 2);
+        if (!response.ok) throw new Error(`Request failed (HTTP ${response.status}). See the response below.`);
+        const summary = data.summary;
+        status.textContent = `${summary.files_changed} files · ${summary.hunks} change blocks · +${summary.lines_added} / −${summary.lines_deleted} lines`;
+      } catch (error) {
+        status.textContent = error.message || "Could not load the diff.";
+      } finally {
+        load.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
