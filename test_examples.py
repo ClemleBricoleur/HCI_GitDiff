@@ -7,12 +7,10 @@ Run with:  python -m unittest -v
 """
 
 import json
-import math
 import tempfile
 import unittest
 from pathlib import Path
 
-import branch_pins as bp
 import extraction_json as ej
 import make_examples as mk
 
@@ -37,7 +35,7 @@ class ExportedFiles(unittest.TestCase):
     def test_bundle_holds_the_five_examples_equal_to_the_separate_files(self):
         self.assertEqual([ex["id"] for ex in self.bundle["examples"]], IDS)
         for ex in self.bundle["examples"]:
-            for kind in ("diff", "branches", "pins"):
+            for kind in ("diff", "branches"):
                 with self.subTest(example=ex["id"], file=kind):
                     self.assertEqual(load(ex["files"][kind]), ex[kind])
 
@@ -70,7 +68,7 @@ class DiffFiles(unittest.TestCase):
                         # a hunk outside its file would crash or draw off the map.
                         self.assertTrue(total and 1 <= h["start_line"] <= h["end_line"] <= total, (f["path"], h))
                         rows = mk.pin_rows(h, total)
-                        self.assertTrue(0 <= rows[0] <= rows[-1] < bp.HEIGHT, (f["path"], h))
+                        self.assertTrue(0 <= rows[0] <= rows[-1] < mk.PIN_ROWS, (f["path"], h))
                         self.assertEqual(h["lines_added"], sum(l["type"] == "addition" for l in h["lines"]))
                         self.assertEqual(h["lines_deleted"], sum(l["type"] == "deletion" for l in h["lines"]))
                         self.assertEqual(h["type"], "modification" if h["lines_added"] and h["lines_deleted"]
@@ -112,17 +110,6 @@ class GraphFiles(unittest.TestCase):
                 self.assertEqual(g["base"], "main")
                 for b in g["branches"]:
                     self.assertTrue(b["row"] is None or nodes[b["row"]]["lane"] == b["lane"])
-
-    def test_pins_are_the_rendering_of_the_graph(self):
-        for example_id in IDS:
-            with self.subTest(example=example_id):
-                g, pins = load(f"{example_id}/branches.json"), load(f"{example_id}/pins.json")
-                self.assertEqual(pins, bp.pages_document(g))
-                self.assertEqual(len(pins["pages"]), max(1, math.ceil(len(g["nodes"]) / bp.NODES_PER_PAGE)))
-                for page in pins["pages"]:
-                    self.assertFalse(page["overflow"])
-                    self.assertEqual({len(row) for row in page["pins"]}, {bp.WIDTH})
-                    self.assertEqual(len(page["pins"]), bp.HEIGHT)
 
 
 class Promises(unittest.TestCase):
@@ -175,7 +162,7 @@ class Promises(unittest.TestCase):
     def test_04_parallel_branches(self):
         ex = self.ex["04_parallel_branches"]
         g = ex["branches"]
-        self.assertEqual((ex["facts"]["graph_nodes"], ex["facts"]["graph_lanes"], ex["facts"]["pin_pages"]), (8, 3, 2))
+        self.assertEqual((ex["facts"]["graph_nodes"], ex["facts"]["graph_lanes"]), (8, 3))
         self.assertEqual(sum("merge" in n["roles"] for n in g["nodes"]), 2)
         release = next(n for n in g["nodes"] if any(r["name"] == "v1.0" for r in n["refs"]))
         self.assertEqual({r["name"] for r in release["refs"]}, {"v1.0", "release/1.0"})

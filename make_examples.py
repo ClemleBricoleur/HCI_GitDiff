@@ -10,7 +10,6 @@ For every example the real tools are run on it, and the results are written to
 
     examples/<id>/diff.json       extraction_json.extract_diff    -> HunkBrowser, FastAPI
     examples/<id>/branches.json   extraction_json.extract_branches
-    examples/<id>/pins.json       branch_pins.py reference rendering of branches.json
     examples/examples.json        all five examples, everything inline, in ONE file
 
 Usage::
@@ -33,10 +32,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
-import branch_pins
 import extraction_json as ej
 
 ROOT = Path(__file__).resolve().parent
+PIN_ROWS = 40               # height of the Dot Pad graphic area
+GRAPH_NODES_PER_PAGE = 7    # commits per page in HunkBrowser's graph view (Graph.cs)
 AUTHOR, EMAIL = "Demo Dev", "demo@example.com"
 KST = timezone(timedelta(hours=9))   # the course runs in South Korea
 
@@ -123,7 +123,7 @@ def _diff(repo: DemoRepo, *git_args: str) -> dict:
 
 def pin_rows(hunk: dict, total: int) -> range:
     """The pin rows a hunk covers in HunkBrowser's map (the arithmetic of Browser.Pins())."""
-    h = branch_pins.HEIGHT
+    h = PIN_ROWS
     y0 = (hunk["start_line"] - 1) * h // total
     y1 = max(y0, (hunk["end_line"] * h + total - 1) // total - 1)
     return range(y0, y1 + 1)
@@ -759,7 +759,7 @@ def example_parallel_branches(repo: DemoRepo) -> dict:
         "git_args": ["main...feature/payments"],
         "notes": [
             f"The graph has {graph['summary']['nodes']} nodes on {graph['summary']['lanes']} lanes, "
-            f"so it needs {len(branch_pins.render_pages(graph))} pages of {branch_pins.NODES_PER_PAGE} "
+            f"so it needs {-(-graph['summary']['nodes'] // GRAPH_NODES_PER_PAGE)} pages of {GRAPH_NODES_PER_PAGE} "
             "nodes: this is the example for paging.",
             "The two merge commits are drawn as a plus sign; the tag v1.0 and release/1.0 label "
             "the same node.",
@@ -865,25 +865,21 @@ def build_example(index: int, example_id: str, builder: Callable[[DemoRepo], dic
     spec = builder(repo)
     diff = ej.extract_diff(spec["git_args"], repo=str(repo.path))
     graph = ej.extract_branches(repo=str(repo.path))
-    pins = branch_pins.pages_document(graph)
     return {
         "id": example_id,
         "title": spec["title"],
         "description": spec["description"],
         "git_command": " ".join(["git", "diff", *spec["git_args"]]),
-        "files": {"diff": f"{example_id}/diff.json", "branches": f"{example_id}/branches.json",
-                  "pins": f"{example_id}/pins.json"},
+        "files": {"diff": f"{example_id}/diff.json", "branches": f"{example_id}/branches.json"},
         "facts": {
             "files": diff["summary"]["files_changed"], "hunks": diff["summary"]["hunks"],
             "lines_added": diff["summary"]["lines_added"],
             "lines_deleted": diff["summary"]["lines_deleted"],
             "graph_nodes": graph["summary"]["nodes"], "graph_lanes": graph["summary"]["lanes"],
-            "pin_pages": len(pins["pages"]),
         },
         "notes": spec["notes"],
         "diff": diff,
         "branches": graph,
-        "pins": pins,
     }
 
 
@@ -899,13 +895,12 @@ def export(examples: Sequence[dict], out_dir: Path) -> None:
     for ex in examples:
         write_json(out_dir / ex["files"]["diff"], ex["diff"])
         write_json(out_dir / ex["files"]["branches"], ex["branches"])
-        write_json(out_dir / ex["files"]["pins"], ex["pins"])
     write_json(out_dir / "examples.json", {
         "generated_by": "make_examples.py",
-        "about": "Five reproducible git scenarios. Every entry holds, inline, the same three "
+        "about": "Five reproducible git scenarios. Every entry holds, inline, the same two "
                  "documents that are also saved as separate files (see 'files'): the diff "
-                 "(extraction_json.extract_diff), the branch graph "
-                 "(extraction_json.extract_branches) and its reference pins (branch_pins.py).",
+                 "(extraction_json.extract_diff) and the branch graph "
+                 "(extraction_json.extract_branches).",
         "examples": list(examples),
     })
 
@@ -932,7 +927,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for ex in examples:
         f = ex["facts"]
         print(f"{ex['id']:26} {f['files']:2} files {f['hunks']:3} hunks   graph: "
-              f"{f['graph_nodes']:2} nodes, {f['graph_lanes']} lanes, {f['pin_pages']} page(s)")
+              f"{f['graph_nodes']:2} nodes, {f['graph_lanes']} lanes")
     if args.repos_dir:
         print(f"repositories kept in {args.repos_dir}")
     return 0

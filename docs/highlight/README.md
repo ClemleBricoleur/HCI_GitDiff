@@ -5,8 +5,13 @@ Feedback from the mentoring session (Nov. 2026): with a bare finger, the selecte
 mentors suggested a pointer in the empty space next to the graph, a mark for the selected
 branch, and emphasising the line the branch came from.
 
-`branch_pins.py` now draws the graph horizontally (oldest commit on the left, one row
-per branch, 45 degree bends, as in the team's emulator) and can highlight a selected
+> **Status (Dec. 2026):** the `marker` arrow (without the lane tick) and `big` are now built into the VS Code extension's
+> renderer (`src/render/graphRenderer.ts`), so the emulator and the real Dot Pad show
+> them. `branch_pins.py`, which made these pictures, was removed with that change; it is
+> still in the git history (commit `5aa9630`) if the pictures need to be rebuilt.
+
+`branch_pins.py` drew the graph horizontally (oldest commit on the left, one row
+per branch, 45 degree bends, as in the team's emulator) and could highlight a selected
 commit with any combination of these cues:
 
 | Cue | What is raised |
@@ -34,7 +39,7 @@ branch row). Raised pins are the large light dots.
 | `5_marker_big_lineage.png` | `marker,big,lineage` |
 | `6_vertical_marker_big.png` | `marker,big` in the vertical layout of `HunkBrowser/Graph.cs` |
 
-Rebuild them with, for example:
+They were made with, for example (at commit `5aa9630`):
 
 ```bash
 python branch_pins.py examples/04_parallel_branches/branches.json --horizontal --select 2 --highlight marker,big --png docs/highlight/4_marker_big.png
@@ -48,6 +53,5 @@ should measure (for example: time to find the selected commit, and errors, per v
 Blindfolded sighted teammates can give a first impression, but that does not stand in
 for blind developers.
 
-The default `pins.json` files and the vertical drawing without a selection are unchanged,
-so `HunkBrowser/Graph.cs` still matches them. Its own cursor (a 2 x 3 block at pin
+`HunkBrowser/Graph.cs` was not changed. Its own cursor (a 2 x 3 block at pin
 columns 54-55) is separate from these cues.

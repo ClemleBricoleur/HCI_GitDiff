@@ -164,8 +164,7 @@ cd HunkBrowser
 dotnet run -- ..\examples\04_parallel_branches\branches.json --graph
 ```
 
-- **Graphic area**: the same picture as `branch_pins.py` / `pins.json` (identical on
-  all five examples). One column per lane, a 3×3 square per commit, a plus sign for
+- **Graphic area**: one column per lane, a 3×3 square per commit, a plus sign for
   merges, a dotted line where plain commits were folded, and an arrow in the top or
   bottom right corner when another page exists. 7 commits per page. The cursor is a
   2×3 block at the right edge (pin columns 54–55) on the row of the selected commit.

@@ -7,6 +7,10 @@ import { PAD_HEIGHT, PAD_WIDTH, PinCanvas } from '../dotpad/pinCanvas';
  * Forks and merges are drawn as 45° diagonals where there is room, because those
  * are the easiest to follow with a finger.
  *
+ * The selected commit (design from the highlight study in docs/highlight) is a solid
+ * 5x5 block inside a ring of lowered pins, with a cursor arrow straight above it in
+ * the top rows, which the lanes never use.
+ *
  * These constants are the knobs to tune in user tests.
  */
 export const LAYOUT = {
@@ -14,7 +18,13 @@ export const LAYOUT = {
     laneSpacing: 6,    // vertical pins between branch lanes
     marginX: 3,
     nodeRadius: 1,     // 1 => 3x3 block
+    selectedRadius: 2, // 2 => 5x5 block
+    cursorRows: 3,     // pin rows 0-2 are kept free for the cursor arrow
 };
+
+/** Highest and lowest lane centre, so the 5x5 selected block always fits below the cursor. */
+const LANE_MIN_Y = LAYOUT.cursorRows + 1 + LAYOUT.selectedRadius;   // one flat row under the arrow
+const LANE_MAX_Y = PAD_HEIGHT - 1 - LAYOUT.selectedRadius;
 
 export interface RenderOptions {
     /** Index of the first commit shown on the left edge (for panning). */
@@ -46,9 +56,10 @@ export function renderGraph(graph: GitGraph, opts: RenderOptions = {}): RenderRe
     const laneOf = new Map(graph.branches.map((b, i) => [b.name, i]));
     const laneCount = graph.branches.length;
     const laneSpacing = laneCount > 1
-        ? Math.min(LAYOUT.laneSpacing, Math.floor((PAD_HEIGHT - 8) / (laneCount - 1)))
+        ? Math.min(LAYOUT.laneSpacing, Math.floor((LANE_MAX_Y - LANE_MIN_Y) / (laneCount - 1)))
         : 0;
-    const top = Math.floor((PAD_HEIGHT - (laneCount - 1) * laneSpacing) / 2);
+    // Centred vertically, but never up into the cursor rows.
+    const top = Math.max(LANE_MIN_Y, Math.floor((PAD_HEIGHT - (laneCount - 1) * laneSpacing) / 2));
 
     const indexOf = new Map(graph.commits.map((c, i) => [c.id, i]));
     const pos = (i: number) => {
@@ -70,15 +81,21 @@ export function renderGraph(graph: GitGraph, opts: RenderOptions = {}): RenderRe
 
     // 2) Commit nodes.
     graph.commits.forEach((_, i) => {
-        const p = pos(i);
-        if (i === opts.selectedIndex) {
-            // Selected commit: 5x5 block with a lowered centre pin -> feels different.
-            canvas.block(p.x, p.y, 2);
-            canvas.set(p.x, p.y, false);
-        } else {
+        if (i !== opts.selectedIndex) {
+            const p = pos(i);
             canvas.block(p.x, p.y, LAYOUT.nodeRadius);
         }
     });
+
+    // 3) The selected commit last, so its ring of lowered pins is not covered by anything.
+    //    When it is scrolled off screen, both the block and the arrow are clipped away.
+    if (opts.selectedIndex !== undefined) {
+        const p = pos(opts.selectedIndex);
+        canvas.clearBlock(p.x, p.y, LAYOUT.selectedRadius + 1);   // ring: lines stop one pin short
+        canvas.block(p.x, p.y, LAYOUT.selectedRadius);
+        canvas.line(p.x - 1, 0, p.x + 1, 0);                      // cursor arrow pointing down
+        canvas.line(p.x, 1, p.x, LAYOUT.cursorRows - 1);
+    }
 
     const sel = opts.selectedIndex !== undefined ? graph.commits[opts.selectedIndex] : undefined;
     const text = opts.message ?? (sel
