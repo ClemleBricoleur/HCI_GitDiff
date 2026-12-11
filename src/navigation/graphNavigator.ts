@@ -1,4 +1,4 @@
-import { GitGraph } from '../model/graph';
+import { GitGraph, laneMap } from '../model/graph';
 
 /**
  * Commit cursor that follows the way a finger traces the pad:
@@ -21,7 +21,7 @@ export class GraphNavigator {
 
     constructor(private readonly graph: GitGraph) {
         this.indexOf = new Map(graph.commits.map((c, i) => [c.id, i]));
-        this.laneOf = new Map(graph.branches.map((b, i) => [b.name, i]));
+        this.laneOf = laneMap(graph);
         this.children = graph.commits.map(() => []);
         graph.commits.forEach((c, i) =>
             c.parents.forEach(p => this.children[this.indexOf.get(p)!].push(i)));
@@ -30,9 +30,11 @@ export class GraphNavigator {
     get selected(): number | undefined { return this._selected; }
     set selected(i: number | undefined) { this._selected = i; }
 
-    /** First key press: start at the newest commit of the top branch (usually main). */
+    /** First key press: start at the checked-out commit, else the newest commit of the top branch. */
     private ensureSelected(): boolean {
         if (this._selected !== undefined) { return false; }
+        const head = this.graph.head !== undefined ? this.indexOf.get(this.graph.head) : undefined;
+        if (head !== undefined) { this._selected = head; return true; }
         const top = this.graph.branches[0]?.name;
         const commits = this.graph.commits;
         let i = commits.length - 1;
@@ -71,10 +73,25 @@ export class GraphNavigator {
     }
     private lane(i: number): number { return this.laneOf.get(this.branchOf(i))!; }
 
-    /** Commits on other branches that are directly connected to commit i by a line. */
+    /**
+     * Commits on other branches that are connected to commit i by a line: its parents and
+     * children, plus its siblings where lines share a vertical:
+     *  - at the first commit of a branch, the first commits of the other branches forked
+     *    from the same commit (so F3, F3, ... walks down through all of them),
+     *  - at the tip of a merged branch, the tips of the other branches merged into the same commit.
+     */
     private crossLinks(i: number): number[] {
         const parents = this.graph.commits[i].parents.map(p => this.indexOf.get(p)!);
-        return [...parents, ...this.children[i]].filter(j => this.branchOf(j) !== this.branchOf(i));
+        const links = [...parents, ...this.children[i]];
+        const fork = this.firstParent(i);
+        if (fork !== undefined && this.branchOf(fork) !== this.branchOf(i)) {
+            links.push(...this.children[fork].filter(j => this.firstParent(j) === fork && this.branchOf(j) !== this.branchOf(fork)));
+        }
+        for (const m of this.children[i]) {
+            const merged = this.graph.commits[m].parents.slice(1).map(p => this.indexOf.get(p)!);
+            if (merged.includes(i)) { links.push(...merged); }
+        }
+        return [...new Set(links)].filter(j => j !== i && this.branchOf(j) !== this.branchOf(i));
     }
 
     prev(): string | undefined {

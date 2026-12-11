@@ -5,10 +5,13 @@ Feedback from the mentoring session (Nov. 2026): with a bare finger, the selecte
 mentors suggested a pointer in the empty space next to the graph, a mark for the selected
 branch, and emphasising the line the branch came from.
 
-> **Status (Dec. 2026):** the `marker` arrow (without the lane tick) and `big` are now built into the VS Code extension's
-> renderer (`src/render/graphRenderer.ts`), so the emulator and the real Dot Pad show
-> them. `branch_pins.py`, which made these pictures, was removed with that change; it is
-> still in the git history (commit `5aa9630`) if the pictures need to be rebuilt.
+> **Status (Dec. 2026):** the VS Code extension's renderer (`src/render/graphRenderer.ts`)
+> now marks the selection like a crosshair: the `marker` arrow above the commit (4 pins wide,
+> 2 pin stem), a row marker at the left and right edge on the selected branch's row (instead
+> of the lane tick), and the selected commit as a 5 x 5 diamond instead of a square. Thicker
+> lines and bigger commits (4 x 4, hollow 6 x 6) were tried and dropped: too busy, too wide.
+> `branch_pins.py`, which made these pictures, was removed; it is still in the git history
+> (commit `5aa9630`) if the pictures need to be rebuilt.
 
 `branch_pins.py` drew the graph horizontally (oldest commit on the left, one row
 per branch, 45 degree bends, as in the team's emulator) and could highlight a selected

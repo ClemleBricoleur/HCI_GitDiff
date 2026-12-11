@@ -57,6 +57,24 @@ export class PinCanvas {
         }
     }
 
+    /** Raise (or with on = false, lower) a w x h rectangle whose top left pin is (x0, y0). */
+    rect(x0: number, y0: number, w: number, h: number, on = true): void {
+        for (let y = y0; y < y0 + h; y++) {
+            for (let x = x0; x < x0 + w; x++) {
+                this.set(x, y, on);
+            }
+        }
+    }
+
+    /** Filled diamond: every pin at most r steps (up/down plus left/right) from (cx, cy). on = false lowers them. */
+    diamond(cx: number, cy: number, r = 2, on = true): void {
+        for (let dy = -r; dy <= r; dy++) {
+            for (let dx = -(r - Math.abs(dy)); dx <= r - Math.abs(dy); dx++) {
+                this.set(cx + dx, cy + dy, on);
+            }
+        }
+    }
+
     /** Lower pins in a square (used to cut a gap around nodes so they stand out). */
     clearBlock(cx: number, cy: number, r = 1): void {
         for (let y = cy - r; y <= cy + r; y++) {

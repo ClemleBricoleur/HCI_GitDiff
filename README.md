@@ -5,7 +5,8 @@ Connection between git diff and json
 ## DotPad Git Graph extension (prototype)
 
 VS Code extension that draws a git commit graph on a DotPad 320 (60x40 pins + 20-cell braille line).
-Until the git logic exists, it reads a demo JSON file: `examples/demo_graph.json`.
+It shows the repository open in VS Code, the demo file `examples/demo_graph.json`, or a
+`branches.json` from `extraction_json.py --branches` (e.g. `examples/04_parallel_branches/branches.json`).
 
 ### Run it
 1. `npm install`
@@ -14,8 +15,13 @@ Until the git logic exists, it reads a demo JSON file: `examples/demo_graph.json
    - F1 / F4 (or ← / →): previous / next commit **along the current branch's line**. At the end of a branch, F4 follows the line into the commit it was merged into; at the start, F1 follows it back to the commit it was forked from
    - F1 double press (within 400 ms): jump to the branch's origin (the commit it was forked from; for main, the first commit)
    - F2 / F3 (or ↑ / ↓): switch to the branch above / below, only at a commit where a line connects to it (fork or merge)
-   - ◀ / ▶ pan buttons (or PageUp / PageDown): scroll the timeline (10 commits fit on the pad; the demo has 22)
+   - ◀ / ▶ pan buttons (or PageUp / PageDown): scroll the timeline (7 commit columns fit on the pad; the demo has 22 commits)
    - The braille line shows "branch: message", or a hint like "end, merged to main" / "no branch below"
+4. **DotPad: Show Git Graph of This Repository** shows the real history of the open folder (the newest 200
+   commits, setting `dotpadgit.maxCommits`; local branches and HEAD). The checked-out commit is selected first.
+   It reloads by itself after a commit, checkout, merge or branch change, and the selection stays on the same commit.
+   Branches deleted after a merge get their name back from the merge message ("Merge pull request #6 from user/x" → x).
+   Rows are reused once a branch is merged; a branch that was never merged keeps its row to the right edge.
 
 Quick check without VS Code: `npm run preview` prints the pin image and the 300-byte frame in the terminal.
 
@@ -26,7 +32,9 @@ Quick check without VS Code: `npm run preview` prints the pin image and the 300-
 4. **DotPad: Disconnect Real Dot Pad** goes back to the emulator only. The bridge's log is in the Output panel under "DotPad".
 
 ### Code layout
-- `src/model/graph.ts`: JSON format (branches + commits, oldest first)
+- `src/model/graph.ts`: graph format (branches with their lane + commits, oldest first)
+- `src/model/buildGraph.ts`: raw history → graph (which commit belongs to which branch, lane reuse); also reads `branches.json`
+- `src/git/gitRepository.ts`: runs git on the open repository
 - `src/render/graphRenderer.ts`: graph → 60x40 pins (layout constants to tune in user tests)
 - `src/dotpad/pinCanvas.ts`: pin bitmap → 300-byte frame for `DOT_PAD_DISPLAY_DATA`
 - `src/dotpad/output.ts`: output interface (emulator or real Dot Pad)

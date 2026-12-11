@@ -13,6 +13,10 @@
   "contributes": {
     "commands": [
       {
+        "command": "dotpadgit.showRepository",
+        "title": "DotPad: Show Git Graph of This Repository"
+      },
+      {
         "command": "dotpadgit.showDemoGraph",
         "title": "DotPad: Show Demo Git Graph"
       },
@@ -40,6 +44,12 @@
           "type": "string",
           "default": "",
           "description": "Path to DotApi.exe. Empty means DotApi/bin/Debug/net10.0-windows/DotApi.exe in this repository."
+        },
+        "dotpadgit.maxCommits": {
+          "type": "number",
+          "default": 200,
+          "minimum": 1,
+          "description": "How many of the newest commits \"Show Git Graph of This Repository\" reads."
         }
       }
     }

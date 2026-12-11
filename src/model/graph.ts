@@ -1,13 +1,17 @@
 import * as fs from 'fs';
+import { fromBranchGraphJson } from './buildGraph';
 
 /**
- * The JSON format the renderer consumes. For now it comes from a demo file;
- * later the git logic will produce the same structure from a real repo.
+ * The format the renderer and navigator consume. It comes from a demo file, from
+ * Joshua's branches.json, or from a real repository (see buildGraph.ts).
  */
 export interface GitGraph {
-    branches: { name: string }[];
+    /** lane = row on the pad, 0 at the top. Without it, a branch's position in this list is its lane. */
+    branches: { name: string; lane?: number }[];
     /** Commits ordered oldest first. */
     commits: GitCommit[];
+    /** Id of the checked-out commit, selected first. */
+    head?: string;
 }
 
 export interface GitCommit {
@@ -16,11 +20,13 @@ export interface GitCommit {
     /** First parent = the branch it continues; further parents = merged branches. */
     parents: string[];
     message: string;
+    /** x position on the pad, in commit columns. Without it, the commit's position in the list. */
+    column?: number;
 }
 
 export function loadGraph(filePath: string): GitGraph {
     const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    return validateGraph(raw);
+    return validateGraph(raw?.kind === 'branch_graph' ? fromBranchGraphJson(raw) : raw);
 }
 
 export function validateGraph(raw: any): GitGraph {
@@ -44,4 +50,19 @@ export function validateGraph(raw: any): GitGraph {
         seen.add(c.id);
     }
     return raw as GitGraph;
+}
+
+/** Column (x position, in commits) of commit i. Several commits can share a column. */
+export function columnOf(graph: GitGraph, i: number): number {
+    return graph.commits[i].column ?? i;
+}
+
+/** Number of columns the whole graph needs. */
+export function columnCount(graph: GitGraph): number {
+    return graph.commits.reduce((n, c, i) => Math.max(n, (c.column ?? i) + 1), 0);
+}
+
+/** Lane (pad row index, 0 = top) of every branch. */
+export function laneMap(graph: GitGraph): Map<string, number> {
+    return new Map(graph.branches.map((b, i) => [b.name, b.lane ?? i]));
 }

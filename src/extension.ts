@@ -1,13 +1,14 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import { GitGraph, loadGraph } from './model/graph';
+import { GitGraph, columnCount, columnOf, loadGraph } from './model/graph';
 import { commitsPerScreen, renderGraph } from './render/graphRenderer';
 import { DotPadKey, DotPadOutput } from './dotpad/output';
 import { MultiOutput } from './dotpad/multiOutput';
 import { SdkOutput } from './dotpad/sdkOutput';
 import { EmulatorPanel } from './emulator/emulatorPanel';
 import { GraphNavigator } from './navigation/graphNavigator';
+import { readRepository } from './git/gitRepository';
 
 /**
  * Holds the graph being shown plus the navigation state and re-renders on every key press.
@@ -26,14 +27,43 @@ class GraphSession implements vscode.Disposable {
     private nav: GraphNavigator;
     private keySub: vscode.Disposable;
 
-    constructor(private graph: GitGraph, private readonly out: DotPadOutput) {
+    constructor(private graph: GitGraph, private out: DotPadOutput) {
         this.nav = new GraphNavigator(graph);
         this.keySub = out.onKey(k => this.onKey(k));
         this.render();
     }
 
+    /** Same picture on another output (Dot Pad connected or disconnected), position kept. */
+    setOutput(out: DotPadOutput): void {
+        this.keySub.dispose();
+        this.out = out;
+        this.keySub = out.onKey(k => this.onKey(k));
+        this.render();
+    }
+
+    /**
+     * New version of the same history (a commit, checkout or merge happened). The selected
+     * commit and the left edge of the view stay on the same commits, found by id, and a view
+     * that showed the newest commits keeps following them.
+     */
+    setGraph(graph: GitGraph, message?: string): void {
+        const old = this.graph.commits;
+        const selectedId = this.nav.selected !== undefined ? old[this.nav.selected]?.id : undefined;
+        const per = commitsPerScreen();
+        const followNewest = this.viewStart === undefined || this.viewStart >= columnCount(this.graph) - per;
+        const leftIndex = followNewest ? -1 : old.findIndex((_, i) => columnOf(this.graph, i) === this.viewStart);
+        const leftId = leftIndex >= 0 ? old[leftIndex].id : undefined;
+        this.graph = graph;
+        this.nav = new GraphNavigator(graph);
+        const indexOf = (id?: string) => id === undefined ? -1 : graph.commits.findIndex(c => c.id === id);
+        if (indexOf(selectedId) >= 0) { this.nav.selected = indexOf(selectedId); }
+        this.viewStart = indexOf(leftId) >= 0 ? columnOf(graph, indexOf(leftId)) : undefined;
+        this.lastF1 = 0;
+        this.render(message);
+    }
+
     private onKey(key: DotPadKey): void {
-        const n = this.graph.commits.length;
+        const n = columnCount(this.graph);
         const per = commitsPerScreen();
         const step = Math.max(1, Math.floor(per / 2));
         const start = this.viewStart ?? Math.max(0, n - per);
@@ -74,10 +104,10 @@ class GraphSession implements vscode.Disposable {
     }
 
     private scrollToSelected(): void {
-        const sel = this.nav.selected;
-        if (sel === undefined) { return; }
+        if (this.nav.selected === undefined) { return; }
+        const sel = columnOf(this.graph, this.nav.selected);
         const per = commitsPerScreen();
-        const start = this.viewStart ?? Math.max(0, this.graph.commits.length - per);
+        const start = this.viewStart ?? Math.max(0, columnCount(this.graph) - per);
         if (sel < start) { this.viewStart = sel; }
         else if (sel >= start + per) { this.viewStart = sel - per + 1; }
     }
@@ -100,24 +130,78 @@ class GraphSession implements vscode.Disposable {
 const DOUBLE_PRESS_MS = 400;
 
 let session: GraphSession | undefined;
-let currentGraph: GitGraph | undefined;
 let dotPad: SdkOutput | undefined;     // the real Dot Pad, once connected
 let both: MultiOutput | undefined;
+let repoWatch: vscode.Disposable | undefined;   // reloads the shown repository when it changes
 
-function showGraph(graph: GitGraph): void {
-    session?.dispose();
+/** Where frames go: the emulator, and the real Dot Pad too when it is connected. */
+function currentOutput(): DotPadOutput {
     both?.dispose();
-    currentGraph = graph;
     // With the real Dot Pad the emulator stays on screen too, so others can follow.
     both = dotPad ? new MultiOutput([EmulatorPanel.show(), dotPad]) : undefined;
-    session = new GraphSession(graph, both ?? EmulatorPanel.show());
+    return both ?? EmulatorPanel.show();
+}
+
+function showGraph(graph: GitGraph): void {
+    repoWatch?.dispose();
+    repoWatch = undefined;
+    session?.dispose();
+    session = new GraphSession(graph, currentOutput());
+}
+
+/** The Dot Pad was connected or disconnected: same graph, same position, new outputs. */
+function outputsChanged(): void {
+    session?.setOutput(currentOutput());
 }
 
 function disconnectDotPad(): void {
     const pad = dotPad;
     dotPad = undefined;
     pad?.dispose();
-    if (currentGraph) { showGraph(currentGraph); }
+    outputsChanged();
+}
+
+/** The workspace folder to show: the one of the open file, the only one, or the user's pick. */
+async function pickFolder(): Promise<string | undefined> {
+    const editorUri = vscode.window.activeTextEditor?.document.uri;
+    const fromEditor = editorUri && vscode.workspace.getWorkspaceFolder(editorUri);
+    if (fromEditor) { return fromEditor.uri.fsPath; }
+    const folders = vscode.workspace.workspaceFolders ?? [];
+    if (folders.length === 1) { return folders[0].uri.fsPath; }
+    if (folders.length > 1) {
+        return (await vscode.window.showWorkspaceFolderPick({ placeHolder: 'Which repository?' }))?.uri.fsPath;
+    }
+    const picked = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, openLabel: 'Show on Dot Pad' });
+    return picked?.[0]?.fsPath;
+}
+
+async function showRepository(folder: string, log: vscode.OutputChannel): Promise<void> {
+    const maxCommits = vscode.workspace.getConfiguration('dotpadgit').get<number>('maxCommits') ?? 200;
+    const repo = await readRepository(folder, maxCommits);
+    log.appendLine(`Repository ${repo.root}: ${repo.graph.commits.length} commits, ${repo.graph.branches.length} branches.`);
+    showGraph(repo.graph);
+    const shown = session;
+
+    // Reload after commits, checkouts, merges and branch changes (in VS Code or a terminal).
+    // git writes several files per operation, so wait until it has finished.
+    const watcher = vscode.workspace.createFileSystemWatcher(
+        new vscode.RelativePattern(vscode.Uri.file(repo.gitDir), '{HEAD,packed-refs,refs/heads/**}'));
+    let timer: NodeJS.Timeout | undefined;
+    const reload = () => {
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+            try {
+                const again = await readRepository(repo.root, maxCommits);
+                if (shown && session === shown) { shown.setGraph(again.graph, 'repository updated'); }
+            } catch (e: any) {
+                log.appendLine(`Reload failed: ${e.message}`);
+            }
+        }, 500);
+    };
+    watcher.onDidChange(reload);
+    watcher.onDidCreate(reload);
+    watcher.onDidDelete(reload);
+    repoWatch = { dispose: () => { clearTimeout(timer); watcher.dispose(); } };
 }
 
 const CONNECTIONS = [
@@ -161,10 +245,21 @@ export function activate(context: vscode.ExtensionContext) {
                 }
             });
             dotPad = pad;
-            if (currentGraph) { showGraph(currentGraph); }
+            outputsChanged();
         }),
 
         vscode.commands.registerCommand('dotpadgit.disconnectDotPad', () => disconnectDotPad()),
+
+        // The git history of the open folder, live: it reloads when the repository changes.
+        vscode.commands.registerCommand('dotpadgit.showRepository', async (folder?: string) => {
+            const target = folder ?? await pickFolder();
+            if (!target) { return; }
+            try {
+                await showRepository(target, log);
+            } catch (e: any) {
+                vscode.window.showErrorMessage(`Could not read the repository: ${e.message}`);
+            }
+        }),
 
         vscode.commands.registerCommand('dotpadgit.openEmulator', () => {
             EmulatorPanel.show();
@@ -203,6 +298,7 @@ export function activate(context: vscode.ExtensionContext) {
             dispose: () => {
                 session?.dispose();
                 session = undefined;
+                repoWatch?.dispose();
                 both?.dispose();
                 dotPad?.dispose();
                 dotPad = undefined;
