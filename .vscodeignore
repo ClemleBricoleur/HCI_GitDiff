@@ -1,0 +1,17 @@
+# What goes into the .vsix (npm run package). Everything is left out, then only what the
+# installed extension needs is put back: list the files to keep, not the ones to drop.
+# (vsce applies the "!" lines last, so a later line can't take something out again.)
+**
+
+# The compiled extension, without source maps.
+!out/**/*.js
+
+# DotApi.exe with the Dot Pad SDK and braille tables (npm run build:dotapi).
+!dist/dotapi/**
+
+# The demo graph and the example branch graphs the JSON file dialog opens.
+!examples/demo_graph.json
+!examples/*/branches.json
+
+!package.json
+!README.md

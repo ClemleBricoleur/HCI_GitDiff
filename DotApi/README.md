@@ -50,6 +50,10 @@ The extension side is `src/dotpad/sdkOutput.ts`. It implements the same `DotPadO
 interface as the emulator. In VS Code, **DotPad: Connect Real Dot Pad...** starts the bridge,
 see "Use the real Dot Pad" in the main README.
 
+For the `.vsix`, `npm run build:dotapi` (from the repository root) publishes this program as one
+self-contained `DotApi.exe` (.NET included, compressed) with the SDK files next to it, in
+`dist/dotapi`. The extension uses that copy first, then `bin/Debug/net10.0-windows/DotApi.exe`.
+
 ## Use it from code
 
 ```csharp

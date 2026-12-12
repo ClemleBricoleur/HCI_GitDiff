@@ -8,7 +8,23 @@ VS Code extension that draws a git commit graph on a DotPad 320 (60x40 pins + 20
 It shows the repository open in VS Code, the demo file `examples/demo_graph.json`, or a
 `branches.json` from `extraction_json.py --branches` (e.g. `examples/04_parallel_branches/branches.json`).
 
-### Run it
+### Install it (.vsix)
+The extension can be installed in any VS Code on **Windows x64**, without this repository.
+
+On the PC that will use it:
+- **Git** on the PATH (the extension runs it to read the repository).
+- For the real Dot Pad: the **Visual C++ Redistributable x64** (<https://aka.ms/vs/17/release/vc_redist.x64.exe>),
+  and for USB the FTDI driver (see `dotpadSDK/README.md`). .NET is not needed: the `.vsix` contains it.
+
+Install: in VS Code, Extensions view → `...` → **Install from VSIX...** and pick the file, or
+`code --install-extension dotpadgitextension-win32-x64-0.0.1.vsix`. Then use the commands below
+(`Ctrl+Shift+P` → "DotPad").
+
+Build the `.vsix` (needs Node.js and the .NET 10 SDK): `npm install`, then `npm run package`. It publishes
+`DotApi.exe` with the Dot Pad SDK into `dist/dotapi` (`npm run build:dotapi`), compiles the TypeScript and
+writes `dotpadgitextension-win32-x64-0.0.1.vsix` in this folder.
+
+### Run it from the source
 1. `npm install`
 2. Open this folder in VS Code and press **F5** (opens an "Extension Development Host" window).
 3. In that window: `Ctrl+Shift+P` → **DotPad: Show Demo Git Graph**. The DotPad Emulator panel opens.
@@ -32,8 +48,9 @@ It shows the repository open in VS Code, the demo file `examples/demo_graph.json
 Quick check without VS Code: `npm run preview` prints the pin image and the 300-byte frame in the terminal.
 
 ### Use the real Dot Pad
-1. Build the Dot API once: `cd DotApi`, then `dotnet build` (needs the .NET 10 SDK, see `DotApi/README.md`).
-2. In the Extension Development Host: `Ctrl+Shift+P` → **DotPad: Connect Real Dot Pad...** and pick USB or Bluetooth. "No Dot Pad (dry run)" works without the device.
+1. Only when running from the source: build the Dot API once, `cd DotApi`, then `dotnet build` (needs the .NET 10 SDK,
+   see `DotApi/README.md`). The installed `.vsix` already contains it.
+2. `Ctrl+Shift+P` → **DotPad: Connect Real Dot Pad...** and pick USB or Bluetooth. "No Dot Pad (dry run)" works without the device.
 3. Show a graph as usual. The emulator keeps showing the same thing, and keys work from both.
 4. **DotPad: Disconnect Real Dot Pad** goes back to the emulator only. The bridge's log is in the Output panel under "DotPad".
 

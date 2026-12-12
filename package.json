@@ -3,6 +3,11 @@
   "displayName": "DotPad Git Graph",
   "description": "Shows a git commit graph on a DotPad tactile display so blind and visually impaired developers can trace branches with their fingers.",
   "version": "0.0.1",
+  "publisher": "hci-gitdiff",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ClemleBricoleur/HCI_GitDiff.git"
+  },
   "engines": {
     "vscode": "^1.140.0"
   },
@@ -43,7 +48,7 @@
         "dotpadgit.dotApiPath": {
           "type": "string",
           "default": "",
-          "description": "Path to DotApi.exe. Empty means DotApi/bin/Debug/net10.0-windows/DotApi.exe in this repository."
+          "description": "Path to DotApi.exe. Empty means the copy bundled with the extension, or DotApi/bin/Debug/net10.0-windows/DotApi.exe when running from the repository."
         },
         "dotpadgit.maxCommits": {
           "type": "number",
@@ -59,6 +64,8 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "preview": "npm run compile && node ./out/tools/asciiPreview.js",
+    "build:dotapi": "dotnet publish DotApi/DotApi.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist/dotapi",
+    "package": "npm run build:dotapi && vsce package --target win32-x64 --skip-license",
     "pretest": "npm run compile",
     "test": "vscode-test"
   },
@@ -68,6 +75,7 @@
     "@types/vscode": "^1.140.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^6.0.3"
   }
 }
