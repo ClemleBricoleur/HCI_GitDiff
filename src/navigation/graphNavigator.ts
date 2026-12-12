@@ -30,17 +30,30 @@ export class GraphNavigator {
     get selected(): number | undefined { return this._selected; }
     set selected(i: number | undefined) { this._selected = i; }
 
-    /** First key press: start at the checked-out commit, else the newest commit of the top branch. */
-    private ensureSelected(): boolean {
-        if (this._selected !== undefined) { return false; }
-        const head = this.graph.head !== undefined ? this.indexOf.get(this.graph.head) : undefined;
-        if (head !== undefined) { this._selected = head; return true; }
-        const top = this.graph.branches[0]?.name;
+    /** Index of the checked-out commit, undefined when the graph has none (e.g. the demo file). */
+    get head(): number | undefined {
+        return this.graph.head !== undefined ? this.indexOf.get(this.graph.head) : undefined;
+    }
+
+    /**
+     * Where the cursor starts: the checked-out commit, else the newest commit of the top branch.
+     * Called as soon as a graph is shown, so the pad never opens without a cursor.
+     */
+    selectStart(): void {
+        if (this.head !== undefined) { this._selected = this.head; return; }
         const commits = this.graph.commits;
+        if (!commits.length) { return; }
+        const top = this.graph.branches[0]?.name;
         let i = commits.length - 1;
         while (i > 0 && commits[i].branch !== top) { i--; }
         this._selected = commits[i]?.branch === top ? i : commits.length - 1;
-        return true;
+    }
+
+    /** Safety net for a cursor that was never placed: place it, and let the key do nothing else. */
+    private ensureSelected(): boolean {
+        if (this._selected !== undefined) { return false; }
+        this.selectStart();
+        return true;   // also with an empty graph: nothing to move
     }
 
     private branchOf(i: number): string { return this.graph.commits[i].branch; }
