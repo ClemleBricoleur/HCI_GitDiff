@@ -11,7 +11,7 @@ import { GitGraph, laneMap } from '../model/graph';
  *    nearest branch above / below, and prev / next then continue in that branch.
  *
  * Every move returns a short message for the 20-cell braille line, or undefined
- * when the normal "branch: message" text should be shown.
+ * when the normal text (the name of the cursor's branch) should be shown.
  */
 export class GraphNavigator {
     private _selected: number | undefined;
