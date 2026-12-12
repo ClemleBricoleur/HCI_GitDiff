@@ -60,8 +60,46 @@ static class Check
         That("a frame must be 300 bytes", !pad.ShowGraphic(new byte[300]) && Throws<ArgumentException>(() => pad.ShowGraphic(new byte[299])));
 
         BridgeMessages();
+        KeyChords();
         BridgeRunsWithoutDevice();
         return failures;
+    }
+
+    static void KeyChords()
+    {
+        long time = 0;
+        var keys = new KeyFilter(() => time);
+        string? Press(DotPadKey key) { keys.Down(key); return keys.Up(key); }
+
+        That("a single key is sent on key up", Press(DotPadKey.Function1) == "F1");
+        That("a key up without key down is still sent", keys.Up(DotPadKey.Function2) == "F2");
+
+        keys.Down(DotPadKey.Function1);
+        keys.Down(DotPadKey.Function2);
+        That("the keys of a chord are not sent one by one",
+            keys.Up(DotPadKey.Function2) == null && keys.Up(DotPadKey.Function1) == null);
+        That("after a chord, single keys work again", Press(DotPadKey.Function1) == "F1");
+
+        keys.Down(DotPadKey.Function3);
+        keys.Down(DotPadKey.Function4);
+        keys.AllReleased();   // the key callback can come before the key ups
+        That("a chord's key ups after the key callback are not sent either",
+            keys.Up(DotPadKey.Function3) == null && keys.Up(DotPadKey.Function4) == null);
+
+        keys.Down(DotPadKey.Function1);   // its key up never comes
+        keys.AllReleased();
+        That("a key without key up doesn't block the next keys", Press(DotPadKey.Function3) == "F3");
+
+        keys.Down(DotPadKey.Function1);
+        keys.Down(DotPadKey.Function2);
+        time += KeyFilter.ChordMs;        // their key ups never came
+        keys.AllReleased();
+        That("a chord is forgotten after a while", Press(DotPadKey.Function1) == "F1" && Press(DotPadKey.Function2) == "F2");
+
+        That("F1+F2 and F3+F4 scroll, other chords and single keys are ignored",
+            KeyFilter.Chord(DotKeyCode.Function12) == "SCROLL_UP" && KeyFilter.Chord(DotKeyCode.Function34) == "SCROLL_DOWN"
+            && KeyFilter.Chord(DotKeyCode.Function23) == null && KeyFilter.Chord(DotKeyCode.Function1) == null
+            && KeyFilter.Chord(DotKeyCode.PanningLeft) == null);
     }
 
     static void BridgeMessages()

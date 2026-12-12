@@ -1,7 +1,10 @@
 import * as vscode from 'vscode';
 
-/** Keys of the DotPad 320 that we use (mirrors DOT_PAD_KEY in DotSDKAPI.h). */
-export type DotPadKey = 'F1' | 'F2' | 'F3' | 'F4' | 'PAN_LEFT' | 'PAN_RIGHT';
+/**
+ * Keys of the DotPad 320 that we use: the single keys (mirrors DOT_PAD_KEY in DotSDKAPI.h) and
+ * two chords, F1+F2 = SCROLL_UP and F3+F4 = SCROLL_DOWN (DOT_KEY_CODE_FUNCTION12 / _34).
+ */
+export type DotPadKey = 'F1' | 'F2' | 'F3' | 'F4' | 'PAN_LEFT' | 'PAN_RIGHT' | 'SCROLL_UP' | 'SCROLL_DOWN';
 
 /**
  * Where rendered frames go. Today there is one implementation: the on-screen

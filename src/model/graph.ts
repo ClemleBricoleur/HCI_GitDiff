@@ -66,3 +66,13 @@ export function columnCount(graph: GitGraph): number {
 export function laneMap(graph: GitGraph): Map<string, number> {
     return new Map(graph.branches.map((b, i) => [b.name, b.lane ?? i]));
 }
+
+/** Number of lanes the whole graph needs. */
+export function laneCount(graph: GitGraph): number {
+    return Math.max(-1, ...laneMap(graph).values()) + 1;
+}
+
+/** Lane of commit i. */
+export function laneOfCommit(graph: GitGraph, i: number): number {
+    return laneMap(graph).get(graph.commits[i].branch) ?? 0;
+}

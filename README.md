@@ -16,6 +16,10 @@ It shows the repository open in VS Code, the demo file `examples/demo_graph.json
    - F1 double press (within 400 ms): jump to the branch's origin (the commit it was forked from; for main, the first commit)
    - F2 / F3 (or ↑ / ↓): switch to the branch above / below, only at a commit where a line connects to it (fork or merge)
    - ◀ / ▶ pan buttons (or PageUp / PageDown): scroll the timeline (7 commit columns fit on the pad; the demo has 22 commits)
+   - F1+F2 / F3+F4 pressed together on the Dot Pad (emulator: the ▲ / ▼ scroll buttons, or Shift+↑ / Shift+↓): scroll
+     the branches up / down when there are more than 6 rows. The braille line says which rows are shown ("rows 4-9 of 12")
+   - The view follows the cursor: when a move takes it off screen, the view scrolls left, right, up or down to show it.
+     Lines to branches scrolled out of view end in a short stub at the top or bottom edge
    - The braille line shows the name of the branch the cursor is on, or a hint like "merged into main" / "no branch below" right after a move
 4. **DotPad: Show Git Graph of This Repository** shows the real history of the open folder (the newest 200
    commits, setting `dotpadgit.maxCommits`; local branches and HEAD). The cursor starts on the checked-out

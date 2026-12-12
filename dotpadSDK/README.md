@@ -117,6 +117,10 @@ These steps check each untested assumption in order (from the `DotApi` folder):
      `src/dotpad/pinCanvas.ts` (and the emulator's copy of it) together.
    - **Text line**: it should read "Dot API test".
    - **Keys**: each key should print `key up Function1` … `key up PanningRight`.
+   - **Chords**: press F1+F2, then F3+F4, together. They should print `key pressed Function12`
+     and `key pressed Function34`. Write down which `key down` / `key up` lines come with them:
+     `KeyFilter` in `DotApi/Bridge.cs` is written for both possible answers, but only this shows
+     which one is true.
    - **Refresh time**: write down the `display done after N ms` values. Nobody knows
      this number yet.
 4. In VS Code, **DotPad: Connect Real Dot Pad...** → USB, then show a graph and move

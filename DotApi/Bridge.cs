@@ -7,6 +7,7 @@ namespace DotApi;
 // One JSON object per line:
 //   stdin:  {"type":"graphics","data":"<300 bytes as 600 hex digits>"}  {"type":"text","text":"..."}  {"type":"quit"}
 //   stdout: {"type":"ready","device":"COM5"}  {"type":"key","key":"F1"}  {"type":"disconnected"}  {"type":"error","message":"..."}
+//   keys:   F1 to F4, PAN_LEFT, PAN_RIGHT, and the chords SCROLL_UP (F1+F2) and SCROLL_DOWN (F3+F4)
 // With --dry-run there is no Dot Pad: the frames and the text are drawn on stderr instead.
 public static class Bridge
 {
@@ -29,7 +30,14 @@ public static class Bridge
         string device = "dry-run";
         if (!dryRun)
         {
-            pad.KeyUp += key => Send(new { type = "key", key = KeyName(key) });
+            var keys = new KeyFilter();
+            pad.KeyDown += keys.Down;
+            pad.KeyUp += key => { if (keys.Up(key) is string name) Send(new { type = "key", key = name }); };
+            pad.KeyPressed += code =>
+            {
+                keys.AllReleased();
+                if (KeyFilter.Chord(code) is string name) Send(new { type = "key", key = name });
+            };
             pad.Message += (code, _) => { if (code == DotDataCode.Disconnected) Send(new { type = "disconnected" }); };
             pad.DisplayDone += displayed.Set;
             string? target = !ble && wanted != null ? wanted
@@ -190,4 +198,62 @@ public static class Bridge
     {
         lock (outputLock) Console.Out.WriteLine(JsonSerializer.Serialize(message));
     }
+}
+
+// Decides which key presses the bridge sends. Single keys come from the key up callback, as before.
+// Chords (two keys pressed together) are only reported by the key callback (DOT_KEY_CODE), which
+// fires once all keys are released: F1+F2 = SCROLL_UP, F3+F4 = SCROLL_DOWN, other chords are ignored.
+//
+// The header says the key down/up callbacks only detect single keys, but not what they do during a
+// chord. Both cases are covered, untested on a real Dot Pad:
+//  - they report each key of the chord: a key that went down while another one was held is part of a
+//    chord, so its key up is not sent as a single key as well (unless it comes much later);
+//  - they stop reporting: a key whose key up never comes is forgotten once the key callback says
+//    everything was released, so it can't turn every later key into a "chord".
+public sealed class KeyFilter(Func<long>? clock = null)
+{
+    // A key up this long after its chord formed is a new press, not the end of the chord.
+    public const long ChordMs = 2000;
+
+    readonly Func<long> now = clock ?? (() => Environment.TickCount64);
+    readonly object gate = new();
+    readonly HashSet<DotPadKey> held = [];
+    readonly Dictionary<DotPadKey, long> chorded = [];
+
+    public void Down(DotPadKey key)
+    {
+        lock (gate)
+        {
+            if (held.Count > 0)
+            {
+                foreach (var k in held.Append(key)) chorded[k] = now();
+            }
+            held.Add(key);
+        }
+    }
+
+    // The name to send for a released key, or null when it was part of a chord.
+    public string? Up(DotPadKey key)
+    {
+        lock (gate)
+        {
+            held.Remove(key);
+            bool inChord = chorded.Remove(key, out long since) && now() - since < ChordMs;
+            return inChord ? null : Bridge.KeyName(key);
+        }
+    }
+
+    // The key callback fired: no key is held anymore.
+    public void AllReleased()
+    {
+        lock (gate) held.Clear();
+    }
+
+    // The name to send for a key code from the key callback: only chords, single keys come through Up.
+    public static string? Chord(DotKeyCode code) => code switch
+    {
+        DotKeyCode.Function12 => "SCROLL_UP",
+        DotKeyCode.Function34 => "SCROLL_DOWN",
+        _ => null,
+    };
 }
