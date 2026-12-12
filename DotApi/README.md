@@ -40,8 +40,11 @@ dotnet run -- --bridge --dry-run      # no Dot Pad, frames and text are drawn on
 | extension to bridge | `{"type":"quit"}` |
 | bridge to extension | `{"type":"ready","device":"COM5"}`, `{"type":"key","key":"F1"}`, `{"type":"disconnected"}`, `{"type":"error","message":"..."}` |
 
-Key names are the same as `DotPadKey` in the extension: `F1` to `F4`, `PAN_LEFT`, `PAN_RIGHT`.
-If frames come faster than the pins can move, only the newest one is sent.
+Key names are the same as `DotPadKey` in the extension: `F1` to `F4`, `PAN_LEFT`, `PAN_RIGHT`, and
+two chords (keys pressed together): `SCROLL_UP` for F1+F2 and `SCROLL_DOWN` for F3+F4. Single keys come
+from the key up callback, chords from the key callback, and `KeyFilter` (in `Bridge.cs`) keeps a chord
+from also being sent as its two single keys. If frames come faster than the pins can move, only the
+newest one is sent.
 
 The extension side is `src/dotpad/sdkOutput.ts`. It implements the same `DotPadOutput`
 interface as the emulator. In VS Code, **DotPad: Connect Real Dot Pad...** starts the bridge,
