@@ -40,7 +40,7 @@ branch row). Raised pins are the large light dots.
 | `3_big.png` | `big` |
 | `4_marker_big.png` | `marker,big` (default) |
 | `5_marker_big_lineage.png` | `marker,big,lineage` |
-| `6_vertical_marker_big.png` | `marker,big` in the vertical layout of `HunkBrowser/Graph.cs` |
+| `6_vertical_marker_big.png` | `marker,big` in the vertical layout of the old HunkBrowser graph view (since removed) |
 
 They were made with, for example (at commit `5aa9630`):
 
@@ -55,6 +55,3 @@ variants yet: which one is found fastest by touch is what the next test on the d
 should measure (for example: time to find the selected commit, and errors, per variant).
 Blindfolded sighted teammates can give a first impression, but that does not stand in
 for blind developers.
-
-`HunkBrowser/Graph.cs` was not changed. Its own cursor (a 2 x 3 block at pin
-columns 54-55) is separate from these cues.

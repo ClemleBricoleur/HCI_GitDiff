@@ -1,18 +1,17 @@
 # Dot Pad SDK: installation
 
-This folder has the Dot Pad Windows SDK 3.0.2 (64-bit), used by the hunk browser
-in [`../HunkBrowser`](../HunkBrowser). This page covers what to install, how to
-build, how to test without a Dot Pad, and what to check on the first day with a
-real one.
+This folder has the Dot Pad Windows SDK 3.0.2 (64-bit), used by the Dot API in
+[`../DotApi`](../DotApi). This page covers what to install, how to build, how to
+test without a Dot Pad, and what to check on the first day with a real one.
 
 Pipeline:
 
 ```
-git diff → extraction_json.py → diff.json → HunkBrowser (PC) → USB / Bluetooth → Dot Pad
+VS Code extension (src/) → DotApi.exe --bridge → DotPadSDK-3.0.2.dll → USB / Bluetooth → Dot Pad
 ```
 
-The Dot Pad only displays pins and reports key presses. All the logic runs on the
-PC: on every key the app rebuilds the full picture and sends it again.
+The Dot Pad only displays pins and reports key presses. All the logic runs in the
+extension: on every key it rebuilds the full picture and sends it again.
 
 ## What is in this folder
 
@@ -20,10 +19,10 @@ PC: on every key the app rebuilds the full picture and sends it again.
 |---|---|
 | `x64/DotPadSDK-3.0.2.dll` | The SDK. C functions, called from C# with `[DllImport]`. The code uses this exact file name, so **don't rename it**. |
 | `x64/DotSDKAPI.h` | C header listing every function, enum and callback. Its comments are in Korean. Reference only, not compiled. |
-| `x64/liblouis.dll`, `x64/TTBEngine.dll`, `x64/tables/tables/*` | Text-to-braille translation. The hunk browser makes its own braille, but the SDK loads liblouis at startup, so keep them. |
+| `x64/liblouis.dll`, `x64/TTBEngine.dll`, `x64/tables/tables/*` | Text-to-braille translation, used for the 20-cell braille line. |
 | `x64/MeCab.dll`, `x64/mecabrc` | Japanese text analysis. `TTBEngine.dll` needs `MeCab.dll` to load. The Japanese dictionary (`ipadic/`) was removed on purpose; only Japanese translation is lost. |
 
-Only the x64 build is here, so the app is built as x64 too.
+Only the x64 build is here, so the Dot API is built as x64 too.
 
 **Tables:** `tables.zip` was extracted one level too deep (`tables/tables/*.ctb`).
 The SDK looks for `<exe folder>\tables\*.ctb`, so the build copies
@@ -45,11 +44,10 @@ The SDK looks for `<exe folder>\tables\*.ctb`, so the build copies
 1. **.NET 10 SDK, x64**: <https://dotnet.microsoft.com/download/dotnet/10.0>. Check
    with `dotnet --list-sdks`.
 2. **Visual C++ Redistributable x64**: <https://aka.ms/vs/17/release/vc_redist.x64.exe>.
-   Without it, the app fails with `DllNotFoundException: DotPadSDK-3.0.2.dll`
+   Without it, the Dot API fails with `DllNotFoundException: DotPadSDK-3.0.2.dll`
    even though the file is there.
-3. **Python 3.10+ and git**, for `extraction_json.py`.
-4. **USB**: the FTDI driver (next section).
-5. **Bluetooth**: just turn it on.
+3. **USB**: the FTDI driver (next section).
+4. **Bluetooth**: just turn it on.
 
 No license key or account is needed. The SDK only uses the network for Japanese
 translation.
@@ -72,118 +70,27 @@ the SDK documentation says nothing either way.
 Close any other program connected to the Dot Pad (Dot Canvas, Dot's DemoApp, a
 phone) before connecting.
 
-## Build
+## Build and run
 
 ```powershell
-cd HCI_GitDiff\HunkBrowser
+cd HCI_GitDiff\DotApi
 dotnet build
 ```
 
-`HunkBrowser\bin\Debug\net10.0-windows\` then holds `HunkBrowser.exe`, the four
-SDK DLLs, `mecabrc`, `tables\` (433 files) and `sample_diff.json`. The project file
-(`HunkBrowser.csproj`) copies them from this folder, so nothing is copied by hand.
+`DotApi\bin\Debug\net10.0-windows\` then holds `DotApi.exe`, the four SDK DLLs,
+`mecabrc` and `tables\` (433 files). The project file (`DotApi.csproj`) copies them
+from this folder, so nothing is copied by hand. This is the path the extension uses
+by default.
 
-## Run
-
-Make a diff JSON from any repository, then open it:
-
-```powershell
-python extraction_json.py --repo C:\path\to\repo -o diff.json main feature-branch
-cd HunkBrowser
-dotnet run -- ..\diff.json            # console simulator
-dotnet run -- ..\diff.json --usb      # real Dot Pad over USB
-```
-
-You can also run `bin\Debug\net10.0-windows\HunkBrowser.exe` with the same
-arguments.
-
-| Arguments | What it does |
-|---|---|
-| *(none)* | Console simulator with `sample_diff.json` |
-| `diff.json` | Console simulator with your diff |
-| `diff.json --usb` | Scans USB, connects to the first Dot Pad found |
-| `diff.json --usb COM5` | Connects to that port, no scan |
-| `diff.json --ble` | Scans Bluetooth (15 s), connects to the first `DotPad320…` |
-| `diff.json --ble 1A2B` | Connects to the Bluetooth device whose name contains `1A2B` |
-| `--scan` | Lists USB Dot Pads (3 s) and Bluetooth Dot Pads (10 s), then exits |
-| `--test --usb` (or `--ble`) | Shows a test pattern instead of the diff and logs keys |
-| `-b` (with any of the above) | Draws the hunk list in braille. Without it the list uses Latin digits, so sighted teammates can check the screen |
-| `branches.json --graph` | Shows the branch graph instead of the hunks (see below); `--usb` / `--ble` work the same |
-
-The console always prints what is on the pins (the 30×10-cell graphic area and the
-20-cell text line, drawn as Unicode braille, with the same text in plain characters
-next to each row), every key and every SDK message. It does this even when a Dot Pad
-is connected.
-
-### Keys
-
-| Dot Pad | Keyboard | Action |
-|---|---|---|
-| Prev (left panning key) | ← | scroll up 5 hunks |
-| Next (right panning key) | → | scroll down 5 hunks |
-| F1 | `1` | cursor down, wraps to the top of the same half |
-| F2 | `2` | cursor up, wraps to the bottom of the same half |
-| F3 | `3` | cursor to the same row in the other half (last filled row if that one is empty) |
-| F4 | `4` | speak the hunk under the cursor on the PC (Windows voice); press again to repeat. The pins don't change |
-| | `Q` / `Esc` | quit |
-
-Any key other than F4 stops the speech first. When Prev/Next cannot scroll, or F3
-has no other half, the Dot Pad vibrates; the simulator beeps instead. In the VS Code
-terminal, use the number keys: F1 opens the command palette there.
-
-### What the pins show
-
-- **Graphic area**: the hunk headers of the whole diff, numbered across all files, in
-  two halves of 15 cells with 5 hunks each (10 on screen). Each hunk gets a band of 8
-  pin rows. In a band, cell 1 is the cursor (pins up when the cursor is there), cells
-  2–14 hold the short header and cell 15 is a gap. The short header is git's header
-  without the `@@` marks, `-10,6 +12,8`. A count of 1 is left out, as git does (`-2 +2`).
-  - With `-b`: 8-dot computer braille (NABCC), one cell per character, on cell rows
-    1, 3, 5, 7 and 9. The even rows stay empty. 13 characters fit.
-  - Without `-b`: Latin digits 3 pins wide and 6 tall, with one empty pin row above
-    and below. Only 6 characters fit in cells 2–14 (`-10,6 `), so headers are cut
-    much earlier than in braille.
-- **Text line**: the full header of the hunk under the cursor (`@@ -10,6 +12,8 @@`),
-  in braille in both modes. If it is longer than 20 cells, the `@@` marks are dropped.
-- **Speech (F4)**: "Hunk 7 of 23. File src slash app dot cs. Old lines 1 to 2, new
-  lines 1 to 4. 2 lines added. In function void Init()."
-
-The headers match `git diff -U0` exactly. For a pure addition the JSON stores
-`old_start: null`, so the app recovers git's old line (`-14,0 +16,2`) from the
-file's earlier hunks.
-
-These keys and this layout follow the behavior spec (Oct 14, 2026). They live in
-`HunkBrowser/Browser.cs` (state, keys, layout), `DotPad.cs` (braille and digit font)
-and `Program.cs` (key mapping, console).
-
-### Branch graph (`--graph`)
-
-```powershell
-python extraction_json.py --branches -o branches.json            # or use examples\*\branches.json
-cd HunkBrowser
-dotnet run -- ..\examples\04_parallel_branches\branches.json --graph
-```
-
-- **Graphic area**: one column per lane, a 3×3 square per commit, a plus sign for
-  merges, a dotted line where plain commits were folded, and an arrow in the top or
-  bottom right corner when another page exists. 7 commits per page. The cursor is a
-  2×3 block at the right edge (pin columns 54–55) on the row of the selected commit.
-- **Text line**: the branch and tag names of the selected commit (`*` = checked out),
-  or its id and subject when it has none.
-
-| Dot Pad | Keyboard | Action |
-|---|---|---|
-| Prev / Next | ← / → | previous / next page |
-| F1 / F2 | `1` / `2` | cursor down / up, wraps within the page |
-| F3 | `3` | jump to the checked-out commit (HEAD) |
-| F4 | `4` | speak the commit: position, branches and tags (with ahead/behind the base branch), subject, merge or fork, folded commits |
-
-The graph view lives in `HunkBrowser/Graph.cs`.
+How to try the Dot API on its own (`--check`, `--scan`, `--probe`, `--bridge`) is in
+[`../DotApi/README.md`](../DotApi/README.md). How to use the Dot Pad from VS Code is
+in "Use the real Dot Pad" in the [main README](../README.md).
 
 ## Testing without a Dot Pad
 
-**Console simulator (works now).** Run without `--usb`/`--ble`. It uses the same
-code that builds the pins; only the sending step is skipped.
+**Emulator (works now).** The extension's DotPad Emulator panel decodes the same
+300-byte frames the device gets. `DotApi.exe --bridge --dry-run` also draws every
+frame and the braille line on stderr (the "DotPad" output channel in VS Code).
 
 **iPad Dot Pad simulator.** I found no documentation for an iPad simulator. The
 Windows SDK only talks to a Dot Pad over USB or Bluetooth LE, and its scan only
@@ -191,34 +98,33 @@ lists names starting with `DotPad320`. The iPad can only stand in for the device
 it advertises itself over Bluetooth with such a name:
 
 1. Open the simulator on the iPad, with Bluetooth on for both the iPad and the PC.
-2. Run `HunkBrowser.exe --scan`. If a line `[dotpad] found DotPad320…` appears, run
-   `HunkBrowser.exe diff.json --ble <that name>`.
+2. Run `dotnet run -- --scan` in `DotApi`. If a Bluetooth name starting with
+   `DotPad320` appears, run `dotnet run -- --probe --ble <that name>`.
 3. If nothing appears, the simulator only works with Dot's own apps. In that case
-   use the console simulator until the real device is available.
+   use the emulator until the real device is available.
 
 ## Checklist for the first session with a Dot Pad
 
-The code has never run on a device. These steps check each untested assumption in
-order:
+These steps check each untested assumption in order (from the `DotApi` folder):
 
 1. Plug in USB. Device Manager should list a COM port (FTDI driver).
-2. `HunkBrowser.exe --scan` should print `[dotpad] found COMx`.
-3. `HunkBrowser.exe --test --usb` should print `message CONNECTED`, then
-   `connected, display info: ...`. Then check:
+2. `dotnet run -- --scan` should list that COM port.
+3. `dotnet run -- --probe --usb` should print `message Connected`, then the display
+   info. Then check:
    - **Pins**: a frame around the whole area and a diagonal from the top-left
-     corner. If the diagonal is jagged or starts elsewhere, the bit order in
-     `PackGraphic` (`DotPad.cs`) is wrong.
-   - **Text line**: it should read "HunkBrowser test".
-   - **Keys**: each key should print `key F1` … `key F4`, `key Prev`, `key Next`.
-     If you only see `legacy key code ...` lines, the key-up callback doesn't work on
-     this firmware.
+     corner. If the diagonal is jagged or starts elsewhere, the bit order is wrong:
+     fix `PackPins` in `DotApi/DotPad.cs` and `toDisplayBytes` in
+     `src/dotpad/pinCanvas.ts` (and the emulator's copy of it) together.
+   - **Text line**: it should read "Dot API test".
+   - **Keys**: each key should print `key up Function1` … `key up PanningRight`.
    - **Refresh time**: write down the `display done after N ms` values. Nobody knows
      this number yet.
-4. `HunkBrowser.exe diff.json --usb`: browse to the last hunk and press Next. The
-   Dot Pad should vibrate.
-5. Do the same with `--ble`.
+4. In VS Code, **DotPad: Connect Real Dot Pad...** → USB, then show a graph and move
+   around with the keys on the device.
+5. Do the same with Bluetooth.
 
-Keep the console output; it holds everything needed to fix a problem.
+Keep the console output and the "DotPad" output channel; they hold everything needed
+to fix a problem.
 
 ## Troubleshooting
 
@@ -230,8 +136,7 @@ Keep the console output; it holds everything needed to fix a problem.
 | `Connection timed out.` | Another program holds the Dot Pad, or (Bluetooth) it is too far away or needs pairing. |
 | `Still scanning...` printed many times | The SDK's own log during a Bluetooth scan. Normal. |
 | `warning: lou_setDataPath is deprecated.` | liblouis log. Harmless. |
-| Pins lag behind the keys | The app keeps only the newest frame while the pins move. If the SDK never reports "display done", it sends anyway after 3 s. Check the `display done` lines. |
-| `REQUEST_VIBRATOR returned false` | That firmware doesn't support vibration. |
+| Pins lag behind the keys | The bridge keeps only the newest frame while the pins move. If the SDK never reports "display done", it sends anyway after 3 s. |
 
 ## Sources
 
