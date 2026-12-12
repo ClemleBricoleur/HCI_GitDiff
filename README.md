@@ -18,7 +18,8 @@ It shows the repository open in VS Code, the demo file `examples/demo_graph.json
    - ◀ / ▶ pan buttons (or PageUp / PageDown): scroll the timeline (7 commit columns fit on the pad; the demo has 22 commits)
    - The braille line shows the name of the branch the cursor is on, or a hint like "merged into main" / "no branch below" right after a move
 4. **DotPad: Show Git Graph of This Repository** shows the real history of the open folder (the newest 200
-   commits, setting `dotpadgit.maxCommits`; local branches and HEAD). The checked-out commit is selected first.
+   commits, setting `dotpadgit.maxCommits`; local branches and HEAD). The cursor starts on the checked-out
+   commit, and the view scrolls to it if it is not among the newest commits.
    It reloads by itself after a commit, checkout, merge or branch change, and the selection stays on the same commit.
    Branches deleted after a merge get their name back from the merge message ("Merge pull request #6 from user/x" → x).
    Rows are reused once a branch is merged; a branch that was never merged keeps its row to the right edge.

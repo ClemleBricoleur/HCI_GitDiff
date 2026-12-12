@@ -28,7 +28,10 @@ class GraphSession implements vscode.Disposable {
     private keySub: vscode.Disposable;
 
     constructor(private graph: GitGraph, private out: DotPadOutput) {
+        // The cursor starts on the checked-out commit, visible from the first frame.
         this.nav = new GraphNavigator(graph);
+        this.nav.selectStart();
+        this.revealSelected();
         this.keySub = out.onKey(k => this.onKey(k));
         this.render();
     }
@@ -57,7 +60,9 @@ class GraphSession implements vscode.Disposable {
         this.nav = new GraphNavigator(graph);
         const indexOf = (id?: string) => id === undefined ? -1 : graph.commits.findIndex(c => c.id === id);
         if (indexOf(selectedId) >= 0) { this.nav.selected = indexOf(selectedId); }
+        else { this.nav.selectStart(); }   // the selected commit is gone (e.g. after a reset)
         this.viewStart = indexOf(leftId) >= 0 ? columnOf(graph, indexOf(leftId)) : undefined;
+        this.revealSelected();
         this.lastF1 = 0;
         this.render(message);
     }
@@ -110,6 +115,21 @@ class GraphSession implements vscode.Disposable {
         const start = this.viewStart ?? Math.max(0, columnCount(this.graph) - per);
         if (sel < start) { this.viewStart = sel; }
         else if (sel >= start + per) { this.viewStart = sel - per + 1; }
+    }
+
+    /**
+     * When the selected commit is off screen (e.g. a checked-out branch older than the newest
+     * commits), scrolls so it is in the middle of the pad. A view that already shows it is
+     * left alone, so the newest commits stay on screen whenever possible.
+     */
+    private revealSelected(): void {
+        if (this.nav.selected === undefined) { return; }
+        const sel = columnOf(this.graph, this.nav.selected);
+        const per = commitsPerScreen();
+        const start = this.viewStart ?? Math.max(0, columnCount(this.graph) - per);
+        if (sel < start || sel >= start + per) {
+            this.viewStart = Math.max(0, sel - Math.floor(per / 2));
+        }
     }
 
     private render(message?: string): void {
