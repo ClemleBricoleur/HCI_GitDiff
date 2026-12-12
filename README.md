@@ -20,7 +20,8 @@ It shows the repository open in VS Code, the demo file `examples/demo_graph.json
 4. **DotPad: Show Git Graph of This Repository** shows the real history of the open folder (the newest 200
    commits, setting `dotpadgit.maxCommits`; local branches and HEAD). The cursor starts on the checked-out
    commit, and the view scrolls to it if it is not among the newest commits.
-   It reloads by itself after a commit, checkout, merge or branch change, and the selection stays on the same commit.
+   It reloads by itself after a commit, checkout, merge or branch change. A cursor on the checked-out commit moves
+   with it; anywhere else, the selection stays on the same commit.
    Branches deleted after a merge get their name back from the merge message ("Merge pull request #6 from user/x" → x).
    Rows are reused once a branch is merged; a branch that was never merged keeps its row to the right edge.
 

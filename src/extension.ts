@@ -45,12 +45,14 @@ class GraphSession implements vscode.Disposable {
     }
 
     /**
-     * New version of the same history (a commit, checkout or merge happened). The selected
-     * commit and the left edge of the view stay on the same commits, found by id, and a view
-     * that showed the newest commits keeps following them.
+     * New version of the same history (a commit, checkout or merge happened). A cursor that was
+     * on the checked-out commit moves with it to the new one; any other selected commit and the
+     * left edge of the view stay on the same commits, found by id, and a view that showed the
+     * newest commits keeps following them.
      */
     setGraph(graph: GitGraph, message?: string): void {
         const old = this.graph.commits;
+        const wasOnHead = this.nav.selected !== undefined && this.nav.selected === this.nav.head;
         const selectedId = this.nav.selected !== undefined ? old[this.nav.selected]?.id : undefined;
         const per = commitsPerScreen();
         const followNewest = this.viewStart === undefined || this.viewStart >= columnCount(this.graph) - per;
@@ -59,7 +61,8 @@ class GraphSession implements vscode.Disposable {
         this.graph = graph;
         this.nav = new GraphNavigator(graph);
         const indexOf = (id?: string) => id === undefined ? -1 : graph.commits.findIndex(c => c.id === id);
-        if (indexOf(selectedId) >= 0) { this.nav.selected = indexOf(selectedId); }
+        if (wasOnHead && this.nav.head !== undefined) { this.nav.selected = this.nav.head; }
+        else if (indexOf(selectedId) >= 0) { this.nav.selected = indexOf(selectedId); }
         else { this.nav.selectStart(); }   // the selected commit is gone (e.g. after a reset)
         this.viewStart = indexOf(leftId) >= 0 ? columnOf(graph, indexOf(leftId)) : undefined;
         this.revealSelected();
