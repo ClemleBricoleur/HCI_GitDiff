@@ -74,7 +74,8 @@ The 3.0.0 PDF in the sample code repo doesn't have the key down/up callbacks, th
 - **Keys:** `DOT_PAD_REGISTER_KEY_CALLBACK` fires on release and also reports combinations.
   The key down/up callbacks fire right away but only for single keys.
 - **Graphic data:** 300 bytes, one per cell of 2 x 4 pins. The guide doesn't say which bit is
-  which pin. `PackPins` uses the same order as HunkBrowser. `--probe` draws a diagonal to check it.
+  which pin. `PackPins` uses the same order as `PinCanvas.toDisplayBytes` in the extension
+  (`src/dotpad/pinCanvas.ts`). `--probe` draws a diagonal to check it.
 - **Braille line:** `DOT_PAD_TRANSLATE_TEXT` doesn't need a device. English grade 1 "abc" gives
   `01 03 09` (bit 0 = dot 1), zero padded to a multiple of the cell count.
 - **Vibrator:** 1 to 5 pulses.

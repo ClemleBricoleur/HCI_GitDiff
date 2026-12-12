@@ -1,6 +1,6 @@
 # HCI_GitDiff
 Joshua Hernandez
-Connection between git diff and json
+A git commit graph on the DotPad tactile display, as a VS Code extension.
 
 ## DotPad Git Graph extension (prototype)
 
