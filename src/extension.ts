@@ -275,6 +275,20 @@ const CONNECTIONS = [
 
 const LAST_DIR_KEY = 'dotpadgit.lastGraphDir';
 
+/**
+ * Where DotApi.exe is: the dotpadgit.dotApiPath setting, else the copy bundled in the installed
+ * extension (dist/dotapi, made by `npm run build:dotapi`), else the debug build of a checkout.
+ */
+function findDotApi(extensionPath: string): { exe: string; found: boolean } {
+    const setting = vscode.workspace.getConfiguration('dotpadgit').get<string>('dotApiPath');
+    const candidates = setting ? [setting] : [
+        path.join(extensionPath, 'dist', 'dotapi', 'DotApi.exe'),
+        path.join(extensionPath, 'DotApi', 'bin', 'Debug', 'net10.0-windows', 'DotApi.exe'),
+    ];
+    const exe = candidates.find(c => fs.existsSync(c));
+    return exe ? { exe, found: true } : { exe: candidates.join(' or '), found: false };
+}
+
 export function activate(context: vscode.ExtensionContext) {
     const examplesDir = path.join(context.extensionPath, 'examples');
     const log = vscode.window.createOutputChannel('DotPad');
@@ -288,13 +302,14 @@ export function activate(context: vscode.ExtensionContext) {
             const args = connection?.split(' ')
                 ?? (await vscode.window.showQuickPick(CONNECTIONS, { placeHolder: 'How is the Dot Pad connected?' }))?.args;
             if (!args) { return; }
-            const exe = vscode.workspace.getConfiguration('dotpadgit').get<string>('dotApiPath')
-                || path.join(context.extensionPath, 'DotApi', 'bin', 'Debug', 'net10.0-windows', 'DotApi.exe');
-            if (!fs.existsSync(exe)) {
-                vscode.window.showErrorMessage(`DotApi.exe not found at ${exe}. Build it first: cd DotApi, then dotnet build.`);
+            const { exe, found } = findDotApi(context.extensionPath);
+            if (!found) {
+                vscode.window.showErrorMessage(`DotApi.exe not found at ${exe}. `
+                    + 'In a checkout of the repository, build it first: cd DotApi, then dotnet build.');
                 return;
             }
             disconnectDotPad();
+            log.appendLine(`Starting ${exe} --bridge ${args.join(' ')}`);
             const pad = new SdkOutput(exe, args, line => log.appendLine(line));
             pad.onStatus(s => {
                 if (s.type === 'ready') {
