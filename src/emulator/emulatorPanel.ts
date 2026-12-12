@@ -107,9 +107,13 @@ function getHtml(webview: vscode.Webview): string {
       <button data-key="F3" title="Switch to branch below (Down arrow / 3)">F3<br><small>▼ branch</small></button>
       <button data-key="F4" title="Next commit on this branch; at its end, into the merge commit (Right arrow / 4)">F4<br><small>next ▶</small></button>
     </div>
+    <div class="fkeys">
+      <button data-key="SCROLL_UP" title="Scroll the branches up when they do not all fit (F1+F2 pressed together on the Dot Pad; Shift+Up arrow)">F1+F2<br><small>▲ scroll</small></button>
+      <button data-key="SCROLL_DOWN" title="Scroll the branches down when they do not all fit (F3+F4 pressed together on the Dot Pad; Shift+Down arrow)">F3+F4<br><small>▼ scroll</small></button>
+    </div>
   </div>
   <div class="text" id="text"></div>
-  <div class="info" id="info">Hover over a pin to see its coordinates. Keyboard: ←/→ prev/next commit, ↑/↓ switch branch, PageUp/PageDown pan timeline.</div>
+  <div class="info" id="info">Hover over a pin to see its coordinates. Keyboard: ←/→ prev/next commit, ↑/↓ switch branch, PageUp/PageDown pan timeline, Shift+↑/↓ scroll branches.</div>
 
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
@@ -195,8 +199,10 @@ function getHtml(webview: vscode.Webview): string {
     b.addEventListener('click', () => vscode.postMessage({ type: 'key', key: b.dataset.key })));
   window.addEventListener('keydown', e => {
     const map = { ArrowLeft: 'F1', ArrowUp: 'F2', ArrowDown: 'F3', ArrowRight: 'F4', PageUp: 'PAN_LEFT', PageDown: 'PAN_RIGHT', '1': 'F1', '2': 'F2', '3': 'F3', '4': 'F4' };
-    if (map[e.key]) e.preventDefault();
-    if (map[e.key]) vscode.postMessage({ type: 'key', key: map[e.key] });
+    const shifted = { ArrowUp: 'SCROLL_UP', ArrowDown: 'SCROLL_DOWN' };
+    const key = (e.shiftKey && shifted[e.key]) || map[e.key];
+    if (key) e.preventDefault();
+    if (key) vscode.postMessage({ type: 'key', key });
   });
 
   pinsCanvas.addEventListener('mousemove', e => {

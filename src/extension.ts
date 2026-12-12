@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import { GitGraph, columnCount, columnOf, laneOfCommit, loadGraph } from './model/graph';
+import { GitGraph, columnCount, columnOf, laneCount, laneOfCommit, loadGraph } from './model/graph';
 import { commitsPerScreen, lanesPerScreen, renderGraph } from './render/graphRenderer';
 import { DotPadKey, DotPadOutput } from './dotpad/output';
 import { MultiOutput } from './dotpad/multiOutput';
@@ -19,6 +19,8 @@ import { readRepository } from './git/gitRepository';
  *   F3 : switch to the branch below (only where a line connects to it)
  *   F4 : next commit on the current branch; at its end, into the merge commit
  *   Pan left / right : scroll the timeline (does not move the selection)
+ *   F1+F2 / F3+F4 (pressed together) : scroll the branches up / down, when there are more
+ *                    than fit (does not move the selection)
  *
  * The view follows the selection: when a move takes it off screen, the view scrolls left,
  * right, up or down (with many branches only lanesPerScreen() lanes fit) to bring it back.
@@ -111,9 +113,27 @@ class GraphSession implements vscode.Disposable {
             case 'F2': message = this.nav.up(); this.scrollToSelected(); break;
             case 'F3': message = this.nav.down(); this.scrollToSelected(); break;
             case 'F4': message = this.nav.next(); this.scrollToSelected(); break;
+            case 'SCROLL_UP': message = this.scrollLanes(-1); break;
+            case 'SCROLL_DOWN': message = this.scrollLanes(+1); break;
             default: return;
         }
         this.render(message);
+    }
+
+    /**
+     * Half a screen of lanes up or down, the way the pan keys move the timeline. The braille
+     * line says which rows are on screen, since nothing else on the pad shows it.
+     */
+    private scrollLanes(dir: -1 | 1): string {
+        const lanes = laneCount(this.graph);
+        const per = lanesPerScreen();
+        if (lanes <= per) { return 'all branches shown'; }
+        const maxTop = lanes - per;
+        if (dir < 0 && this.viewTop <= 0) { return 'top of graph'; }
+        if (dir > 0 && this.viewTop >= maxTop) { return 'bottom of graph'; }
+        const step = Math.max(1, Math.floor(per / 2));
+        this.viewTop = Math.min(Math.max(this.viewTop + dir * step, 0), maxTop);
+        return `rows ${this.viewTop + 1}-${this.viewTop + per} of ${lanes}`;
     }
 
     /** After a move: scrolls just enough to bring the selected commit back on screen. */
