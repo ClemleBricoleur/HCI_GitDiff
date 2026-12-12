@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import { GitGraph, columnCount, columnOf, loadGraph } from './model/graph';
-import { commitsPerScreen, renderGraph } from './render/graphRenderer';
+import { GitGraph, columnCount, columnOf, laneOfCommit, loadGraph } from './model/graph';
+import { commitsPerScreen, lanesPerScreen, renderGraph } from './render/graphRenderer';
 import { DotPadKey, DotPadOutput } from './dotpad/output';
 import { MultiOutput } from './dotpad/multiOutput';
 import { SdkOutput } from './dotpad/sdkOutput';
@@ -19,9 +19,13 @@ import { readRepository } from './git/gitRepository';
  *   F3 : switch to the branch below (only where a line connects to it)
  *   F4 : next commit on the current branch; at its end, into the merge commit
  *   Pan left / right : scroll the timeline (does not move the selection)
+ *
+ * The view follows the selection: when a move takes it off screen, the view scrolls left,
+ * right, up or down (with many branches only lanesPerScreen() lanes fit) to bring it back.
  */
 class GraphSession implements vscode.Disposable {
     private viewStart: number | undefined;   // undefined = show newest commits
+    private viewTop = 0;                     // first lane on screen
     private lastF1 = 0;
     private selBeforeF1: number | undefined;
     private nav: GraphNavigator;
@@ -48,7 +52,8 @@ class GraphSession implements vscode.Disposable {
      * New version of the same history (a commit, checkout or merge happened). A cursor that was
      * on the checked-out commit moves with it to the new one; any other selected commit and the
      * left edge of the view stay on the same commits, found by id, and a view that showed the
-     * newest commits keeps following them.
+     * newest commits keeps following them. The top lane stays the same unless the selection
+     * would be off screen.
      */
     setGraph(graph: GitGraph, message?: string): void {
         const old = this.graph.commits;
@@ -111,6 +116,7 @@ class GraphSession implements vscode.Disposable {
         this.render(message);
     }
 
+    /** After a move: scrolls just enough to bring the selected commit back on screen. */
     private scrollToSelected(): void {
         if (this.nav.selected === undefined) { return; }
         const sel = columnOf(this.graph, this.nav.selected);
@@ -118,12 +124,18 @@ class GraphSession implements vscode.Disposable {
         const start = this.viewStart ?? Math.max(0, columnCount(this.graph) - per);
         if (sel < start) { this.viewStart = sel; }
         else if (sel >= start + per) { this.viewStart = sel - per + 1; }
+
+        const lane = laneOfCommit(this.graph, this.nav.selected);
+        const lanes = lanesPerScreen();
+        if (lane < this.viewTop) { this.viewTop = lane; }
+        else if (lane >= this.viewTop + lanes) { this.viewTop = lane - lanes + 1; }
     }
 
     /**
      * When the selected commit is off screen (e.g. a checked-out branch older than the newest
-     * commits), scrolls so it is in the middle of the pad. A view that already shows it is
-     * left alone, so the newest commits stay on screen whenever possible.
+     * commits, or far down among many branches), scrolls so it is in the middle of the pad.
+     * A view that already shows it is left alone, so the newest commits and the top lanes
+     * stay on screen whenever possible.
      */
     private revealSelected(): void {
         if (this.nav.selected === undefined) { return; }
@@ -133,15 +145,23 @@ class GraphSession implements vscode.Disposable {
         if (sel < start || sel >= start + per) {
             this.viewStart = Math.max(0, sel - Math.floor(per / 2));
         }
+
+        const lane = laneOfCommit(this.graph, this.nav.selected);
+        const lanes = lanesPerScreen();
+        if (lane < this.viewTop || lane >= this.viewTop + lanes) {
+            this.viewTop = Math.max(0, lane - Math.floor(lanes / 2));
+        }
     }
 
     private render(message?: string): void {
         const r = renderGraph(this.graph, {
             viewStart: this.viewStart,
+            viewTop: this.viewTop,
             selectedIndex: this.nav.selected,
             message,
         });
         this.viewStart = r.viewStart;
+        this.viewTop = r.viewTop;
         this.out.displayGraphics(r.canvas.toDisplayBytes());
         this.out.displayText(r.text);
     }
