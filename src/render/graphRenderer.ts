@@ -113,9 +113,11 @@ export function renderGraph(graph: GitGraph, opts: RenderOptions = {}): RenderRe
         canvas.rect(PAD_WIDTH - LAYOUT.markerWidth, y, LAYOUT.markerWidth, LAYOUT.markerHeight);
     }
 
+    // The braille line names the branch the cursor is on. Only 20 cells fit, so the commit
+    // message is left out: with it, most branch names left too little room to read anything.
     const sel = opts.selectedIndex !== undefined ? graph.commits[opts.selectedIndex] : undefined;
     const text = opts.message ?? (sel
-        ? `${sel.branch}: ${sel.message}`
+        ? sel.branch
         : `${graph.branches.length} branches ${graph.commits.length} commits`);
 
     return { canvas, text, viewStart, visibleCommits: Math.min(perScreen, columns) };
